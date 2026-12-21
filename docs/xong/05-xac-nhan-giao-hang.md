@@ -1,12 +1,12 @@
 # Xác nhận đã giao hàng cho khách
 
-**Trạng thái duyệt:** Chờ duyệt.
+**Trạng thái duyệt:** Đã chốt.
 
 Yêu cầu FR-04 · Quyết định DEC-04 · Nghiệm thu UAT-01, UAT-04.
 
-## Luồng đề xuất
+## Luồng đã chốt
 
-1. Sau khi giao kiện cho khách, nhân viên mở vận đơn đang **Đang giao** và bấm **Đã giao hàng**.
+1. Sau khi giao kiện cho khách, nhân viên mở vận đơn ở trạng thái **Đơn vị vận chuyển đã nhận hàng** và bấm **Đã giao hàng**.
 2. App ghi thời điểm, người thực hiện và chuyển vận đơn sang **Đã giao**.
 3. App gửi `ShipmentDelivered.v1` để WebMduc247 chuyển đơn sang `DELIVERED`. Thao tác xác nhận đã nhận hàng của người mua trên sàn là bước tiếp theo trong vòng đời đơn hàng của WebMduc247.
 
@@ -16,6 +16,4 @@ Yêu cầu FR-04 · Quyết định DEC-04 · Nghiệm thu UAT-01, UAT-04.
 - Bấm lại hoặc gửi lại cùng thao tác giữ nguyên một lần xác nhận giao hàng.
 - Khi sàn nhận cập nhật thành công, khách thấy đơn đã được giao.
 
-## Cần duyệt
-
-- Bản đầu chỉ cần nhân viên bấm xác nhận hay cần bằng chứng giao hàng, ví dụ ảnh hoặc mã xác nhận từ người nhận?
+Một lần bấm xác nhận sau khi giao kiện là đủ. Hai mốc vận chuyển của bản đầu là **Đơn vị vận chuyển đã nhận hàng** và **Đã giao**.

@@ -14,15 +14,18 @@
 
 ## Kịch bản UAT
 
+Trước khi chạy, chọn một thành phố và cấu hình một điểm tiếp nhận, địa chỉ shop và địa chỉ giao cho cả hai cách bàn giao. Chuẩn bị hai đơn đã thanh toán, tài khoản nội bộ theo vai trò và một thiết bị Android cài app. Môi trường WebMduc247 dùng để tích hợp và địa chỉ demo cụ thể vẫn chờ xác định.
+
 | Mã | Kịch bản | Kết quả mong đợi |
 | --- | --- | --- |
-| UAT-01 | Shop bấm sẵn sàng, nhân viên lấy rồi giao kiện. | App và sàn lần lượt thể hiện đúng các mốc. Lịch sử lưu người và thời điểm lấy/giao. |
+| UAT-01 | Chạy luồng giao thành công hai lần. Một đơn lấy tại shop và một đơn do shop mang đến điểm tiếp nhận. | App chỉ đúng điểm bàn giao. App và sàn thể hiện đúng các mốc. Lịch sử lưu người và thời điểm nhận/giao. |
 | UAT-02 | Gửi lại sự kiện sẵn sàng cho một đơn đã tiến trạng thái. Thử thêm hai đơn của hai shop trong cùng nhóm. | Mỗi đơn của shop có đúng một vận đơn. Vận đơn đã xử lý giữ nguyên tiến độ. |
-| UAT-03 | Mở danh sách trên điện thoại, lọc đơn và mở chi tiết. | Nhân viên thấy đúng nhóm trạng thái, điểm lấy và điểm giao cần thiết. |
+| UAT-03 | Cài app trên điện thoại, mở danh sách, lọc đơn và mở chi tiết. | Nhân viên thấy đúng nhóm trạng thái, điểm lấy và điểm giao cần thiết. |
 | UAT-04 | Thử giao trước lấy. Sau đó gửi đồng thời hai lệnh lấy cho cùng vận đơn đủ điều kiện. | Lệnh sai thứ tự bị từ chối. Một lần lấy được ghi và chỉ phát sinh một sự kiện lấy. |
 | UAT-05 | Sàn tạm mất kết nối từ lúc lấy cho tới sau khi giao. Thử thêm trường hợp sàn xử lý sự kiện nhưng phản hồi bị mất. | App giữ tiến độ thực tế. Khi kết nối phục hồi, sàn nhận đúng thứ tự và không phát sinh lần chuyển trạng thái trùng. |
 | UAT-06 | Sàn từ chối cập nhật, ví dụ mã vận đơn không khớp. | Người có quyền thấy trạng thái lỗi và lý do. Sự kiện sau của cùng vận đơn chờ xử lý xung đột. |
 | UAT-07 | Truy cập khi chưa đăng nhập. Thử đọc hoặc sửa đơn bằng tài khoản ngoài quyền theo mô hình đã duyệt. | Yêu cầu bị từ chối. Dữ liệu và trạng thái đơn giữ nguyên. |
-| UAT-08 | Ghi lần giao thất bại, sau đó giao lại thành công. Áp dụng nếu FR-06 được duyệt. | Lý do lần thất bại còn trong lịch sử và lần giao thành công được đồng bộ theo luồng chuẩn. |
+| UAT-08 | Ghi lần giao thất bại, sau đó giao lại thành công. | Lý do lần thất bại còn trong lịch sử và lần giao thành công được đồng bộ theo luồng chuẩn. |
+| UAT-09 | Shop báo sẵn sàng nhầm, rút về chuẩn bị rồi báo sẵn sàng lần nữa. Thử rút sau khi đã nhận kiện, thử hai thao tác chạy đồng thời và thử gửi trễ xác nhận nhận kiện thuộc lần báo sẵn sàng cũ. | App rút đơn chờ bàn giao, đưa đúng một vận đơn trở lại khi shop báo sẵn sàng. Sàn từ chối rút sau khi đã xác nhận nhận kiện. Hai thao tác đồng thời chỉ có một chuyển đổi hợp lệ trên sàn. Xác nhận cũ không làm chuyển trạng thái của lần báo sẵn sàng mới. |
 
-Khi nghiệm thu, lưu mã ca, kết quả thực tế, tình trạng đạt hoặc cần sửa và bằng chứng trên cả hai hệ thống nếu ca có tích hợp. Đối chiếu ca kiểm thử với [đặc tả yêu cầu](../chua-xong/08-dac-ta-yeu-cau.md).
+Khi nghiệm thu, lưu mã ca, kết quả thực tế, tình trạng đạt hoặc cần sửa và bằng chứng trên cả hai hệ thống nếu ca có tích hợp. Đối chiếu ca kiểm thử với [đặc tả yêu cầu](../xong/08-dac-ta-yeu-cau.md).

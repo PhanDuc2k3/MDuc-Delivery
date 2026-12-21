@@ -1,0 +1,16 @@
+# Ghi nhận giao không thành công
+
+**Trạng thái duyệt:** Đã chốt cho bản đầu.
+
+Yêu cầu FR-06 · Quyết định DEC-05 · Nghiệm thu UAT-08.
+
+## Luồng đã chốt
+
+1. Trên vận đơn đã được đơn vị vận chuyển nhận, nhân viên bấm **Giao không thành công** và ghi lý do.
+2. App lưu thời điểm, người thực hiện và lý do cho lần giao này. Vận đơn giữ trạng thái hiện tại và vẫn có thể được giao lại.
+3. Sàn giữ trạng thái `SHIPPING`. Hợp đồng giao hàng hiện tại của sàn tiếp nhận sự kiện lấy hàng và giao thành công.
+
+## Tiêu chí nghiệm thu
+
+- Mỗi lần giao thất bại có lý do trong chi tiết vận đơn.
+- Nhân viên có thể xác nhận **Đã giao hàng** sau một lần giao thất bại mà vẫn xem được lịch sử các lần trước.
