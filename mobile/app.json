@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "MDucDelivery",
+    "slug": "mducdelivery",
+    "scheme": "mducdelivery",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "android": {
+      "package": "com.mducdelivery.mobile"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ]
+  }
+}

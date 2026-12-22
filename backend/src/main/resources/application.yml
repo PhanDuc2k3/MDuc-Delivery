@@ -1,0 +1,14 @@
+server:
+  address: ${MDUC_BIND_ADDRESS:127.0.0.1}
+  port: ${MDUC_PORT:8080}
+  error:
+    include-message: never
+
+spring:
+  datasource:
+    url: ${MDUC_DB_URL:jdbc:postgresql://127.0.0.1:5433/mducdelivery}
+    username: ${MDUC_DB_USER:delivery}
+    password: ${MDUC_DB_PASSWORD:delivery_local}
+
+delivery:
+  demo-password: ${MDUC_DEMO_PASSWORD:}
