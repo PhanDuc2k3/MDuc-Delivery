@@ -5,12 +5,19 @@ import { BackHandler, Image, Keyboard, StyleSheet, Text, View } from 'react-nati
 import { AccountHelpScreen } from './AccountHelpScreen';
 import { AuthButton, AuthLayout, AuthLink, authColors } from './AuthLayout';
 import { CredentialsScreen } from './LoginScreen';
+import { PasswordRecoveryScreen } from './PasswordRecoveryScreen';
 import { AuthDivider, SocialOptions } from './SocialOptions';
 
 const rememberedAccountKey = 'mducdelivery:remembered-account';
-type Route = 'entry' | 'login' | 'signup' | 'recovery' | 'accountHelp';
+type Route = 'entry' | 'login' | 'signup' | 'recovery' | 'recoveryHelp' | 'accountHelp';
 
-export function AuthScreen({ onBackToOnboarding }: { onBackToOnboarding: () => void }) {
+export function AuthScreen({
+  onBackToOnboarding,
+  onPreviewAccountSetup,
+}: {
+  onBackToOnboarding: () => void;
+  onPreviewAccountSetup?: (email: string) => void;
+}) {
   const [history, setHistory] = useState<Route[]>(['entry']);
   const [account, setAccount] = useState('');
   const [signupEmail, setSignupEmail] = useState('');
@@ -19,6 +26,8 @@ export function AuthScreen({ onBackToOnboarding }: { onBackToOnboarding: () => v
   const preferenceEdited = useRef(false);
   const route = history[history.length - 1];
   const signup = route === 'signup';
+  const recoveryPreview = __DEV__ && route === 'recovery';
+  const previewFromProvider = onPreviewAccountSetup ? () => onPreviewAccountSetup('') : undefined;
   const goBack = useCallback(() => {
     Keyboard.dismiss();
     setHistory((previous) => previous.length > 1 ? previous.slice(0, -1) : previous);
@@ -37,13 +46,13 @@ export function AuthScreen({ onBackToOnboarding }: { onBackToOnboarding: () => v
   }, []);
 
   useEffect(() => {
-    if (route === 'entry') return;
+    if (route === 'entry' || recoveryPreview) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       goBack();
       return true;
     });
     return () => back.remove();
-  }, [goBack, route]);
+  }, [goBack, recoveryPreview, route]);
 
   function open(next: Route) {
     Keyboard.dismiss();
@@ -60,6 +69,16 @@ export function AuthScreen({ onBackToOnboarding }: { onBackToOnboarding: () => v
     if (!value) void AsyncStorage.removeItem(rememberedAccountKey).catch(() => {});
   }
 
+  if (recoveryPreview) {
+    return (
+      <PasswordRecoveryScreen
+        onExit={goBack}
+        onLogin={() => open('login')}
+        onHelp={() => open('recoveryHelp')}
+      />
+    );
+  }
+
   return (
     <AuthLayout key={route} onBack={route === 'entry' ? onBackToOnboarding : goBack}>
       {route === 'entry' && (
@@ -73,7 +92,7 @@ export function AuthScreen({ onBackToOnboarding }: { onBackToOnboarding: () => v
             <Text accessibilityRole="header" style={styles.title}>Chào mừng bạn!</Text>
           </View>
           <View style={styles.actions}>
-            <SocialOptions />
+            <SocialOptions onPreviewAccountSetup={previewFromProvider} />
             <AuthDivider label="hoặc" />
             <AuthButton label="Đăng nhập bằng mật khẩu" onPress={() => open('login')} />
           </View>
@@ -101,10 +120,14 @@ export function AuthScreen({ onBackToOnboarding }: { onBackToOnboarding: () => v
           }}
           onAlternate={() => open(signup ? 'login' : 'signup')}
           onAccountHelp={signup ? () => open('accountHelp') : undefined}
+          onPreviewAccountSetup={signup && onPreviewAccountSetup
+            ? () => onPreviewAccountSetup(signupEmail.trim())
+            : undefined}
+          onPreviewProviderSetup={previewFromProvider}
           onRecovery={signup ? undefined : () => open('recovery')}
         />
       )}
-      {(route === 'accountHelp' || route === 'recovery') && (
+      {(route === 'accountHelp' || route === 'recovery' || route === 'recoveryHelp') && (
         <AccountHelpScreen
           mode={route === 'accountHelp' ? 'signup' : 'recovery'}
           initialAccount={route === 'accountHelp' ? signupEmail.trim() : account}

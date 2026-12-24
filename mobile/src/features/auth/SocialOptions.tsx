@@ -9,7 +9,13 @@ const providers = [
   { name: 'Apple', icon: 'logo-apple', color: '#151918' },
 ] as const;
 
-export function SocialOptions({ compact = false }: { compact?: boolean }) {
+export function SocialOptions({
+  compact = false,
+  onPreviewAccountSetup,
+}: {
+  compact?: boolean;
+  onPreviewAccountSetup?: () => void;
+}) {
   return (
     <View style={compact ? styles.row : styles.stack}>
       {providers.map((provider) => (
@@ -19,7 +25,13 @@ export function SocialOptions({ compact = false }: { compact?: boolean }) {
           accessibilityLabel={`Tiếp tục với ${provider.name}`}
           onPress={() => {
             Keyboard.dismiss();
-            Alert.alert(provider.name, 'Phương thức này đang chờ tích hợp hệ thống xác thực.');
+            Alert.alert(
+              provider.name,
+              'Phương thức này đang chờ tích hợp hệ thống xác thực.',
+              onPreviewAccountSetup
+                ? [{ text: 'Đóng', style: 'cancel' }, { text: 'Xem thử thiết lập', onPress: onPreviewAccountSetup }]
+                : undefined,
+            );
           }}
           style={({ pressed }) => [
             styles.provider,

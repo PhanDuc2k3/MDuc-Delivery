@@ -1,8 +1,9 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import { type ComponentProps, type ComponentRef, useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { AuthButton, AuthField, AuthHeading, AuthLink, AuthMessage, authColors, authStyles } from './AuthLayout';
+import { getConfirmationError, PasswordField } from './PasswordField';
 import { AuthDivider, SocialOptions } from './SocialOptions';
 
 type CredentialsProps = {
@@ -14,6 +15,8 @@ type CredentialsProps = {
   onValidSubmit: () => void;
   onRecovery?: () => void;
   onAccountHelp?: () => void;
+  onPreviewAccountSetup?: () => void;
+  onPreviewProviderSetup?: () => void;
   onAlternate: () => void;
 };
 
@@ -26,6 +29,8 @@ export function CredentialsScreen({
   onValidSubmit,
   onRecovery,
   onAccountHelp,
+  onPreviewAccountSetup,
+  onPreviewProviderSetup,
   onAlternate,
 }: CredentialsProps) {
   const signup = mode === 'signup';
@@ -118,6 +123,7 @@ export function CredentialsScreen({
               ? 'Đăng ký đang chờ kết nối. Bạn có thể yêu cầu người quản lý cấp tài khoản nội bộ.'
               : 'Đăng nhập đang chờ kết nối với hệ thống xác thực.'}
             </AuthMessage>
+            {onPreviewAccountSetup && <AuthLink label="Xem thử thiết lập tài khoản" onPress={onPreviewAccountSetup} />}
             {onAccountHelp && <AuthLink label="Yêu cầu cấp tài khoản" onPress={onAccountHelp} />}
           </>
         )}
@@ -125,7 +131,7 @@ export function CredentialsScreen({
       {onRecovery && <AuthLink label="Quên mật khẩu?" onPress={onRecovery} />}
       <View style={styles.social}>
         <AuthDivider label="hoặc tiếp tục với" />
-        <SocialOptions compact />
+        <SocialOptions compact onPreviewAccountSetup={onPreviewProviderSetup} />
       </View>
       <View style={authStyles.footer}>
         <AuthLink
@@ -136,47 +142,6 @@ export function CredentialsScreen({
       </View>
     </>
   );
-}
-
-type PasswordFieldProps = Pick<ComponentProps<typeof AuthField>,
-  'ref' | 'label' | 'value' | 'error' | 'autoComplete' | 'returnKeyType' |
-  'submitBehavior' | 'onSubmitEditing' | 'onChangeText'
->;
-
-function PasswordField({ label, ...input }: PasswordFieldProps) {
-  const [visible, setVisible] = useState(false);
-
-  return (
-    <AuthField
-      {...input}
-      label={label}
-      placeholder={label}
-      showLabel={false}
-      icon="lock-closed"
-      secureTextEntry={!visible}
-      autoCapitalize="none"
-      autoCorrect={false}
-      trailing={(focused) => (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${visible ? 'Ẩn' : 'Hiện'} ${label.toLowerCase()}`}
-          onPress={() => setVisible((previous) => !previous)}
-          style={authStyles.iconControl}
-        >
-          <Ionicons
-            name={visible ? 'eye-off-outline' : 'eye-outline'}
-            size={20}
-            color={focused ? authColors.accent : authColors.muted}
-          />
-        </Pressable>
-      )}
-    />
-  );
-}
-
-function getConfirmationError(password: string, confirmation: string) {
-  if (!confirmation) return 'Nhập lại mật khẩu.';
-  return password === confirmation ? undefined : 'Hai mật khẩu không khớp.';
 }
 
 function getAccountError(account: string, signup: boolean) {

@@ -1,5 +1,6 @@
 # Local runtime data and environment
 /.local/
+/TIEN_DO_NOI_BO.md
 .env
 .env.*
 !.env.example

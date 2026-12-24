@@ -15,7 +15,21 @@
     },
     "plugins": [
       "expo-font",
-      "@react-native-vector-icons/ionicons"
+      "@react-native-vector-icons/ionicons",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Cho phép MDucDelivery chọn ảnh đại diện từ thư viện.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Cho phép MDucDelivery thử xác thực bằng Face ID."
+        }
+      ]
     ]
   }
 }
