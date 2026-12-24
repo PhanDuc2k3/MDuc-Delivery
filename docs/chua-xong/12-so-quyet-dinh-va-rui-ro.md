@@ -14,13 +14,13 @@
 | DEC-05 | Bản đầu ghi lý do mỗi lần giao thất bại và cho giao lại. | Đã duyệt cùng nhóm câu hỏi MVP. |
 | DEC-06 | Chạy thử trong một thành phố với cả hai cách bàn giao và đơn đã thanh toán. | Đã duyệt cùng nhóm câu hỏi MVP. Địa điểm cụ thể chờ chọn. |
 | DEC-08 | Nhân viên thấy **Chờ đồng bộ** trong chi tiết đơn, người quản lý xử lý các lỗi cần can thiệp. | Đã duyệt cùng nhóm câu hỏi MVP. |
-| DEC-07 | App di động dùng React Native, Expo và TypeScript, chạy thử Android trước. Backend dùng Java và PostgreSQL. App gọi API, còn backend xử lý nghiệp vụ, truy cập dữ liệu và đồng bộ với WebMduc247. | Người dùng chốt sau khi duyệt cách phân chia frontend và backend. |
+| DEC-07 | App di động dùng React Native, Expo và TypeScript. Backend dùng Java Spring Boot, Maven và PostgreSQL. App gọi API, còn backend xử lý nghiệp vụ, truy cập dữ liệu và đồng bộ với WebMduc247. | Người dùng chốt khi chọn tạo frontend Expo mới. |
 
 ## Quyết định chờ duyệt
 
 | Mã | Vấn đề | Đề xuất để thảo luận | Ảnh hưởng |
 | --- | --- | --- | --- |
-| DEC-12 | Thiết kế kỹ thuật chi tiết | Đề xuất Spring Boot và Maven cho backend. Cần chốt phiên bản công nghệ, mô hình dữ liệu và cấu hình tài khoản nội bộ. | Kiến trúc, đặc tả tích hợp và kế hoạch triển khai. |
+| DEC-12 | Thiết kế kỹ thuật chi tiết | Khung backend dùng Spring Boot và Maven. Mô hình dữ liệu chi tiết và cấu hình tài khoản nội bộ cần chốt. | Kiến trúc, đặc tả tích hợp và kế hoạch triển khai. |
 
 Khi chốt một mục, ghi quyết định được duyệt, ngày duyệt và cập nhật tài liệu bị ảnh hưởng. Điều chỉnh tiêu chí nghiệm thu nếu quyết định thay đổi hành vi cần kiểm chứng.
 
@@ -28,7 +28,7 @@ Khi chốt một mục, ghi quyết định được duyệt, ngày duyệt và 
 
 | Mục | Nội dung cần xác nhận cùng một lượt | Đề xuất |
 | --- | --- | --- |
-| Kiến trúc (09) | Framework backend, mô hình dữ liệu chi tiết và cách cấp tài khoản nội bộ. | App React Native + Expo + TypeScript, Android trước, và backend Java + PostgreSQL đã chốt. |
+| Kiến trúc (09) | Mô hình dữ liệu chi tiết và cách cấp tài khoản nội bộ. | React Native, Expo, Spring Boot và PostgreSQL đã chốt. |
 | Tích hợp và nghiệm thu (10–11) | Môi trường thử, thành phố và điểm tiếp nhận cụ thể, bên phụ trách thay đổi WebMduc247. | Chạy UAT cả hai cách bàn giao bằng dữ liệu thử. |
 
 Ghi lựa chọn vào file liên quan khi chốt thiết kế hoặc chuẩn bị chạy thử.

@@ -54,7 +54,7 @@ API app kiểm tra phiên đăng nhập và quyền trên từng đơn. Chi ti�
 
 | Nơi cấu hình | Biến và mục đích |
 | --- | --- |
-| App Expo | `EXPO_PUBLIC_API_BASE_URL` trỏ tới backend MDucDelivery của môi trường đang dùng. |
+| App React Native (Expo) | Cấu hình URL backend MDucDelivery theo môi trường build khi triển khai HTTP client. |
 | Backend MDucDelivery | Đề xuất `WEBMDUC247_INTEGRATION_MODE=mock` và `WEBMDUC247_BASE_URL` để chọn chế độ và URL. Khi gọi WebMduc247, backend lấy key từ biến môi trường và gửi qua `X-Delivery-Token` theo hợp đồng hiện có. |
 | Webhook từ WebMduc247 | Order Service hiện dùng `ORDER_EVENT_WEBHOOK_URL` và `ORDER_EVENT_WEBHOOK_TOKEN`. Khi kết nối hai hệ thống, URL trỏ đến endpoint nhận sự kiện của backend vận chuyển hoặc bộ nhận hiện hữu. Backend vận chuyển lấy token đối chiếu từ cấu hình máy chủ khi nhận `X-Order-Event-Token`. |
 

@@ -1,63 +1,43 @@
-# MDuc-Delivery
+# MDucDelivery
 
-MDucDelivery hỗ trợ nhân viên vận chuyển xác nhận lấy hàng từ shop và giao hàng cho khách, đồng thời cập nhật trạng thái về WebMduc247.
+Ứng dụng Android cho nhân viên vận chuyển và backend quản lý vận đơn, đồng bộ trạng thái với WebMduc247.
 
-## Cấu trúc dự án
+| Đường dẫn | Nội dung |
+| --- | --- |
+| [`mobile/`](mobile/) | React Native, Expo và TypeScript. |
+| [`backend/`](backend/) | Java 21, Spring Boot, Maven và kết nối PostgreSQL. |
+| [`docs/`](docs/README.md) | Yêu cầu, nghiệp vụ, thiết kế, API và kế hoạch triển khai. |
+| [`infrastructure/`](infrastructure/README.md) | Tài liệu hạ tầng cho môi trường phát triển. |
 
-```text
-backend/
-└── src/
-    ├── main/
-    │   ├── java/com/mducdelivery/
-    │   │   ├── shipment/
-    │   │   ├── staff/
-    │   │   └── integration/webmduc247/
-    │   └── resources/
-    │       ├── db/migration/
-    │       └── demo/
-    └── test/java/com/mducdelivery/
-mobile/
-└── src/
-    ├── app/
-    ├── api/
-    └── features/
-        ├── auth/
-        └── shipments/
-docs/
-├── chua-xong/
-└── xong/
-```
+Frontend hiện có luồng giới thiệu khi mở lần đầu và màn hình chờ tích hợp đăng nhập nội bộ. Backend có endpoint kiểm tra sức khỏe. Các module nghiệp vụ sẽ được triển khai theo [kế hoạch](docs/ROADMAP.md).
 
-**`backend/`** dành cho Java Spring Boot. Mỗi nghiệp vụ đặt API, quy tắc và phần lưu dữ liệu liên quan trong cùng package. `shipment/` phụ trách vòng đời, lịch sử và sự kiện đồng bộ vận đơn. `staff/` phụ trách đăng nhập và quyền nhân viên. `integration/webmduc247/` xử lý hợp đồng của sàn và chứa phần mô phỏng sàn. Script thay đổi schema nằm ở `resources/db/migration/`, dữ liệu mẫu nằm ở `resources/demo/` và các bài kiểm thử backend nằm ở `src/test/`.
+## Frontend Expo
 
-**`mobile/`** dành cho React Native, Expo và TypeScript. Mình chọn `src/app/` cho tuyến màn hình theo cấu trúc Expo Router. Giao diện và trạng thái riêng của từng nghiệp vụ nằm trong `features/auth/` và `features/shipments/`. `src/api/` chứa phần dùng chung để gọi API MDucDelivery, xử lý phiên đăng nhập và phản hồi lỗi. [Cấu trúc `src/app` của Expo Router](https://docs.expo.dev/router/reference/src-directory/)
-
-App gọi backend MDucDelivery. Backend chịu trách nhiệm truy cập PostgreSQL và trao đổi với WebMduc247. Dữ liệu demo và cấu hình kết nối sàn thuộc backend.
-
-## Chạy mốc đầu trên Android
-
-Chuẩn bị Java 21, Maven, Node.js 24, Docker đang chạy và máy ảo Android hoặc điện thoại với Expo Go tương thích Expo SDK 58. Từ thư mục gốc, chạy PostgreSQL và backend trong PowerShell.
+Cài Node.js LTS và Expo Go tương thích với Expo SDK 58. Từ thư mục gốc, chạy:
 
 ```powershell
-docker compose up -d --wait postgres
-$env:SPRING_PROFILES_ACTIVE = 'demo'
-$env:MDUC_DEMO_PASSWORD = 'delivery-demo-local'
-mvn -f backend/pom.xml spring-boot:run
+cd mobile
+npm ci
+npm start
 ```
 
-Backend mặc định dùng PostgreSQL ở cổng `5433` và phục vụ API cổng `8080`. Nếu đã có PostgreSQL, có thể dùng database riêng bằng `MDUC_DB_URL`, `MDUC_DB_USER` và `MDUC_DB_PASSWORD`.
+Kết nối máy tính và điện thoại vào cùng mạng Wi-Fi. Dùng **Scan QR code** trong Expo Go hoặc nhập URL `exp://` do terminal in ra.
 
-Mở cửa sổ PowerShell khác ở thư mục gốc để chạy app.
+Nếu dùng Android qua USB và đã cài ADB, chạy `npm start -- --localhost --port 8081`, rồi chạy `adb reverse tcp:8081 tcp:8081` trong terminal khác. Nhập `exp://127.0.0.1:8081` vào Expo Go.
+
+## Backend và PostgreSQL
+
+Cài JDK 21 và Maven 3.6.3 trở lên để build backend cục bộ.
 
 ```powershell
-Set-Location mobile
-Copy-Item .env.example .env
-npm.cmd ci
-npm.cmd run android
+mvn -f backend/pom.xml verify
 ```
 
-Trên điện thoại thật, đặt `EXPO_PUBLIC_API_BASE_URL` trong `mobile/.env` thành `http://<IP-LAN-máy-tính>:8080`, đặt `MDUC_BIND_ADDRESS` thành `0.0.0.0` trước khi chạy backend, rồi dùng `npm.cmd start` và quét mã QR trên cùng mạng phát triển. [Địa chỉ host từ máy ảo Android](https://developer.android.com/studio/run/emulator-networking-address)
+Để chạy cả backend và PostgreSQL, bật Docker Engine. Tạo file `.env` ở thư mục gốc với `POSTGRES_PASSWORD` đặt thành mật khẩu dành riêng cho máy phát triển, rồi chạy các lệnh sau.
 
-Đăng nhập bằng `demo.courier` và mật khẩu đã đặt trong `MDUC_DEMO_PASSWORD`. App sẽ hiển thị vận đơn `MDUC-DEMO-001` ở trạng thái **Chờ lấy hàng**. Profile `demo` cũng tạo `demo.counter` và `demo.manager`. Mốc này gồm đăng nhập và xem danh sách vận đơn. Hai thao tác nhận/giao và luồng đồng bộ với sàn thuộc các mốc tiếp theo.
+```powershell
+docker compose up --build -d
+Invoke-RestMethod http://localhost:8080/actuator/health
+```
 
-Xem [hồ sơ dự án và thứ tự duyệt](docs/README.md).
+Khi cả backend và database đã sẵn sàng, endpoint trả về `UP`. Xem cấu hình cổng và lưu trữ tại [tài liệu hạ tầng](infrastructure/README.md).

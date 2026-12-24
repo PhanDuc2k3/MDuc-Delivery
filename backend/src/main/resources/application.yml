@@ -1,14 +1,13 @@
-server:
-  address: ${MDUC_BIND_ADDRESS:127.0.0.1}
-  port: ${MDUC_PORT:8080}
-  error:
-    include-message: never
-
 spring:
+  application:
+    name: delivery-backend
   datasource:
-    url: ${MDUC_DB_URL:jdbc:postgresql://127.0.0.1:5433/mducdelivery}
-    username: ${MDUC_DB_USER:delivery}
-    password: ${MDUC_DB_PASSWORD:delivery_local}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/delivery}
+    username: ${SPRING_DATASOURCE_USERNAME:delivery}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
 
-delivery:
-  demo-password: ${MDUC_DEMO_PASSWORD:}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

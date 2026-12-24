@@ -2,15 +2,16 @@
   "expo": {
     "name": "MDucDelivery",
     "slug": "mducdelivery",
-    "scheme": "mducdelivery",
     "version": "0.1.0",
     "orientation": "portrait",
-    "android": {
-      "package": "com.mducdelivery.mobile"
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true
     },
-    "plugins": [
-      "expo-router",
-      "expo-secure-store"
-    ]
+    "android": {
+      "package": "com.mduc.delivery",
+      "predictiveBackGestureEnabled": false
+    }
   }
 }

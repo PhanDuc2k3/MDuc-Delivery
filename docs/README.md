@@ -5,6 +5,13 @@ Hồ sơ phân tích dự án giao hàng cơ bản tích hợp WebMduc247 · v0.
 - `chua-xong/` chứa tài liệu đang soạn hoặc chờ hai bên duyệt.
 - `xong/` chứa tài liệu đã được hai bên chốt. Hiện có **10/12** tài liệu đã chốt.
 
+## Tài liệu theo chủ đề
+
+- [Yêu cầu](REQUIREMENTS.md) và [quy tắc nghiệp vụ](BUSINESS_RULES.md)
+- [Thiết kế hệ thống](SYSTEM_DESIGN.md) và [thiết kế cơ sở dữ liệu](DATABASE_DESIGN.md)
+- [Đặc tả API](API_SPECIFICATION.md) và [thiết kế giao diện](UI_DESIGN.md)
+- [Lộ trình](ROADMAP.md)
+
 ## Thứ tự duyệt
 
 Các mục còn mở được tổng hợp ở [sổ quyết định và rủi ro](chua-xong/12-so-quyet-dinh-va-rui-ro.md#câu-hỏi-còn-lại-sau-lượt-duyệt-mvp). Thành phố và điểm tiếp nhận cụ thể được theo dõi trong kế hoạch chạy thử.

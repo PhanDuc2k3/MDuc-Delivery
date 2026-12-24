@@ -8,7 +8,7 @@
 | --- | --- | --- |
 | Backend | Java và Spring Boot. Dùng Maven để quản lý dự án. | Phục vụ API, nghiệp vụ vận đơn và xử lý đồng bộ. |
 | Truy cập dữ liệu | PostgreSQL đã chốt. Đề xuất Spring Data JPA và Flyway. | Ràng buộc dữ liệu và giao dịch hỗ trợ chống tạo trùng, quản lý lịch sử và sự kiện cần gửi. Flyway quản lý thay đổi schema. |
-| Frontend | React Native, Expo và TypeScript. Chạy thử Android trước. | Tận dụng kiến thức React cho các màn hình đăng nhập, danh sách, chi tiết và xác nhận trên điện thoại nhân viên. |
+| Frontend | React Native, Expo và TypeScript. | Chạy trên điện thoại Android của nhân viên với các màn hình đăng nhập, danh sách, chi tiết và xác nhận. |
 | Xác thực | Dùng tài khoản nội bộ mock khi phát triển và demo. Đề xuất Spring Security cho backend. | Kiểm thử đăng nhập và quyền theo vai trò bằng tài khoản của nhân viên giao hàng, nhân viên điểm tiếp nhận và người quản lý. |
 | Tích hợp | Mô phỏng WebMduc247 ở backend Java trong chế độ demo. Dùng cùng luồng xử lý sự kiện và outbox cho demo và tích hợp thật. | App gọi cùng API MDucDelivery ở cả hai chế độ. |
 | Môi trường và kiểm thử | Docker Compose cho local, JUnit và Testcontainers cho kiểm thử tích hợp PostgreSQL | Tạo môi trường thử nghiệm lặp lại được và kiểm tra giao dịch trên đúng loại cơ sở dữ liệu. |
@@ -18,7 +18,7 @@ Frontend xử lý giao diện và thao tác của nhân viên. App di động g�
 ## Cấu hình phát triển và triển khai
 
 - Môi trường phát triển và demo dùng ba tài khoản mẫu ở backend cho nhân viên giao hàng, nhân viên điểm tiếp nhận và người quản lý. Mỗi tài khoản có vai trò và địa bàn để kiểm thử quyền trên dữ liệu demo. Key tích hợp giả và dữ liệu mẫu chỉ được kích hoạt ở chế độ mock.
-- App Expo dùng biến `EXPO_PUBLIC_API_BASE_URL` để trỏ đến backend MDucDelivery. Giá trị có tiền tố `EXPO_PUBLIC_` được đưa vào gói app, vì vậy cấu hình này chỉ dành cho dữ liệu công khai như URL. [Tài liệu Expo về biến môi trường](https://docs.expo.dev/guides/environment-variables/)
+- Khi triển khai HTTP client React Native, cấu hình URL backend theo môi trường build. Cấu hình đi kèm app chỉ chứa dữ liệu công khai như URL.
 - Backend MDucDelivery giữ URL WebMduc247, chế độ tích hợp và key webhook theo môi trường. Hợp đồng request, response và tên header được mô tả trong [đặc tả tích hợp](../xong/10-dac-ta-tich-hop.md).
 
 ## Tương tác hệ thống

@@ -1,40 +1,33 @@
-# Runtime data and machine-specific configuration
+# Local runtime data and environment
 /.local/
 .env
 .env.*
 !.env.example
-.envrc
+!.env.*.example
 *.log
 *.pid
 
-# Java and Maven outputs
-/backend/target/
-*.hprof
-
-# Expo dependencies, local state and generated builds
-/mobile/node_modules/
-/mobile/.expo/
-/mobile/dist/
-/mobile/expo-env.d.ts
-/mobile/android/
-/mobile/ios/
+# Local Android Java prototype and Android artifacts
+/mobile-app/
+.gradle/
+local.properties
 *.apk
 *.aab
-*.ipa
+*.apks
 
-# Private keys and mobile signing credentials
-*.key
+# Signing keys and private certificates
 *.jks
 *.keystore
+*.p8
 *.p12
 *.pfx
-*.mobileprovision
+*.key
+*.pem
 
-# Local IDE and operating system files
+# Maven
+/backend/target/
+
+# IDE
 .idea/
 *.iml
-/.vscode/*
-!/.vscode/extensions.json
-.DS_Store
-Thumbs.db
-Desktop.ini
+.vscode/
