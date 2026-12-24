@@ -2,12 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { LoginScreen } from './src/features/auth/LoginScreen';
+import { AuthScreen } from './src/features/auth/AuthScreen';
 import { OnboardingScreen, SplashScreen } from './src/features/onboarding/OnboardingScreen';
 
 const onboardingKey = 'mducdelivery:onboarding-complete';
 const splashDuration = 650;
-type Screen = 'splash' | 'onboarding' | 'login';
+type Screen = 'splash' | 'onboarding' | 'auth';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('splash');
@@ -23,7 +23,7 @@ export default function App() {
         if (!active) return;
 
         const remaining = Math.max(0, splashDuration - (Date.now() - started));
-        timeout = setTimeout(() => setScreen(value === '1' ? 'login' : 'onboarding'), remaining);
+        timeout = setTimeout(() => setScreen(value === '1' ? 'auth' : 'onboarding'), remaining);
       });
 
     return () => {
@@ -36,14 +36,14 @@ export default function App() {
     await AsyncStorage.setItem(onboardingKey, '1').catch(() => {
       // Allow access to login if local storage is unavailable.
     });
-    setScreen('login');
+    setScreen('auth');
   }
 
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
       {screen === 'splash' && <SplashScreen />}
       {screen === 'onboarding' && <OnboardingScreen onFinish={finishOnboarding} />}
-      {screen === 'login' && <LoginScreen />}
+      {screen === 'auth' && <AuthScreen onBackToOnboarding={() => setScreen('onboarding')} />}
     </SafeAreaProvider>
   );
 }

@@ -1,0 +1,125 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BackHandler, Image, Keyboard, StyleSheet, Text, View } from 'react-native';
+
+import { AccountHelpScreen } from './AccountHelpScreen';
+import { AuthButton, AuthLayout, AuthLink, authColors } from './AuthLayout';
+import { CredentialsScreen } from './LoginScreen';
+import { AuthDivider, SocialOptions } from './SocialOptions';
+
+const rememberedAccountKey = 'mducdelivery:remembered-account';
+type Route = 'entry' | 'login' | 'signup' | 'recovery' | 'accountHelp';
+
+export function AuthScreen({ onBackToOnboarding }: { onBackToOnboarding: () => void }) {
+  const [history, setHistory] = useState<Route[]>(['entry']);
+  const [account, setAccount] = useState('');
+  const [signupEmail, setSignupEmail] = useState('');
+  const [rememberAccount, setRememberAccount] = useState(false);
+  const accountEdited = useRef(false);
+  const preferenceEdited = useRef(false);
+  const route = history[history.length - 1];
+  const signup = route === 'signup';
+  const goBack = useCallback(() => {
+    Keyboard.dismiss();
+    setHistory((previous) => previous.length > 1 ? previous.slice(0, -1) : previous);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    AsyncStorage.getItem(rememberedAccountKey).then((saved) => {
+      if (!active || !saved) return;
+      if (!accountEdited.current) setAccount(saved);
+      if (!preferenceEdited.current) setRememberAccount(true);
+    }).catch(() => {
+      // The account field remains editable when local storage is unavailable.
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (route === 'entry') return;
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      goBack();
+      return true;
+    });
+    return () => back.remove();
+  }, [goBack, route]);
+
+  function open(next: Route) {
+    Keyboard.dismiss();
+    if (next === 'login') {
+      setHistory(['entry', 'login']);
+    } else {
+      setHistory((previous) => previous[previous.length - 1] === next ? previous : [...previous, next]);
+    }
+  }
+
+  function changeRememberAccount(value: boolean) {
+    preferenceEdited.current = true;
+    setRememberAccount(value);
+    if (!value) void AsyncStorage.removeItem(rememberedAccountKey).catch(() => {});
+  }
+
+  return (
+    <AuthLayout key={route} onBack={route === 'entry' ? onBackToOnboarding : goBack}>
+      {route === 'entry' && (
+        <View style={styles.entry}>
+          <View style={styles.intro}>
+            <Image
+              source={require('../../../assets/auth/staff-welcome.jpg')}
+              resizeMode="contain"
+              style={styles.illustration}
+            />
+            <Text accessibilityRole="header" style={styles.title}>Chào mừng bạn!</Text>
+          </View>
+          <View style={styles.actions}>
+            <SocialOptions />
+            <AuthDivider label="hoặc" />
+            <AuthButton label="Đăng nhập bằng mật khẩu" onPress={() => open('login')} />
+          </View>
+          <View style={styles.entryFooter}>
+            <AuthLink prompt="Chưa có tài khoản?" label="Đăng ký" onPress={() => open('signup')} />
+          </View>
+        </View>
+      )}
+      {(route === 'login' || signup) && (
+        <CredentialsScreen
+          mode={signup ? 'signup' : 'login'}
+          account={signup ? signupEmail : account}
+          rememberAccount={rememberAccount}
+          onAccountChange={signup ? setSignupEmail : (value) => {
+            accountEdited.current = true;
+            setAccount(value);
+          }}
+          onRememberChange={changeRememberAccount}
+          onValidSubmit={() => {
+            if (rememberAccount) {
+              const value = (signup ? signupEmail : account).trim();
+              void AsyncStorage.setItem(rememberedAccountKey, value).catch(() => {});
+              if (signup) setAccount(value);
+            }
+          }}
+          onAlternate={() => open(signup ? 'login' : 'signup')}
+          onAccountHelp={signup ? () => open('accountHelp') : undefined}
+          onRecovery={signup ? undefined : () => open('recovery')}
+        />
+      )}
+      {(route === 'accountHelp' || route === 'recovery') && (
+        <AccountHelpScreen
+          mode={route === 'accountHelp' ? 'signup' : 'recovery'}
+          initialAccount={route === 'accountHelp' ? signupEmail.trim() : account}
+          onLogin={() => open('login')}
+        />
+      )}
+    </AuthLayout>
+  );
+}
+
+const styles = StyleSheet.create({
+  entry: { flexGrow: 1 },
+  intro: { alignItems: 'center', paddingTop: 8, paddingBottom: 22, gap: 14 },
+  illustration: { width: '100%', maxWidth: 240, height: 205 },
+  title: { color: authColors.ink, fontSize: 36, fontWeight: '800', textAlign: 'center', letterSpacing: -0.8 },
+  actions: { gap: 22 },
+  entryFooter: { marginTop: 'auto', paddingTop: 16 },
+});

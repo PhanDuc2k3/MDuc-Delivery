@@ -12,6 +12,10 @@
     "android": {
       "package": "com.mduc.delivery",
       "predictiveBackGestureEnabled": false
-    }
+    },
+    "plugins": [
+      "expo-font",
+      "@react-native-vector-icons/ionicons"
+    ]
   }
 }
