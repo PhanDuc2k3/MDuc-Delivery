@@ -1,6 +1,8 @@
 # Local runtime data and environment
 /.local/
+/.github/modernize/
 /TIEN_DO_NOI_BO.md
+/TOM_TAT_UNG_DUNG.md
 .env
 .env.*
 !.env.example

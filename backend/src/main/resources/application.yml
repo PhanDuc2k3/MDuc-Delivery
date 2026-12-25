@@ -11,3 +11,10 @@ management:
     web:
       exposure:
         include: health
+
+webmduc247:
+  integration-mode: ${WEBMDUC247_INTEGRATION_MODE:disabled}
+  order-event-token: ${ORDER_EVENT_WEBHOOK_TOKEN:}
+
+delivery:
+  demo-password: ${DELIVERY_DEMO_PASSWORD:}
