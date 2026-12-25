@@ -2,15 +2,20 @@ import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { type ComponentProps, useEffect, useState } from 'react';
-import { BackHandler, Image, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { BackHandler, Image, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActivityRows, NotificationList, NotificationMenu } from '../notifications/NotificationViews';
 import { type PreviewNotification, previewNotifications } from '../notifications/notificationPreview';
+import { ShipmentJourneyScreen } from '../tracking/ShipmentJourneyScreen';
+import { type ShipmentReview } from '../tracking/ShipmentReviewModal';
+import { TrackingScreen } from '../tracking/TrackingScreen';
+import { type CourierChats, type CourierMessage } from '../tracking/shipmentJourneyPreview';
 import { WalletScreen } from '../wallet/WalletScreen';
 import { addPreviewTopUp, createWalletPreview } from '../wallet/walletPreview';
 import { type HomeProfile, type PreviewShipment, type ShipmentStatus, previewShipments, shipmentStatuses } from './homePreview';
 import { colors, styles } from './homeStyles';
+import { ShipmentStatusPill } from './ShipmentStatusPill';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 type Tab = 'home' | 'shipments' | 'notifications' | 'profile';
@@ -34,9 +39,11 @@ const pendingCount = previewShipments.filter(({ status }) => status !== 'DELIVER
 export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit: () => void }) {
   const [tab, setTab] = useState<Tab>('home');
   const [filter, setFilter] = useState<Filter>('all');
-  const [query, setQuery] = useState('');
-  const [search, setSearch] = useState('');
+  const [trackingOpen, setTrackingOpen] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [selected, setSelected] = useState<PreviewShipment | null>(null);
+  const [courierChats, setCourierChats] = useState<CourierChats>({});
+  const [reviews, setReviews] = useState<Record<string, ShipmentReview>>({});
   const [showHistory, setShowHistory] = useState(false);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [walletOpen, setWalletOpen] = useState(false);
@@ -45,36 +52,27 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
     previewNotifications.filter(({ unread }) => unread).map(({ id }) => id),
   ));
   const [today] = useState(() => new Date());
-  const isHome = tab === 'home' && !showHistory && !selected;
-  const isInbox = tab === 'notifications' && !showHistory && !selected;
+  const isHome = tab === 'home' && !showHistory;
+  const isInbox = tab === 'notifications' && !showHistory;
   const name = profile?.name || 'Nhân viên giao nhận';
-  const filteredShipments = previewShipments.filter(({ code, status }) =>
-    (filter === 'all' || filter === status) && code.includes(search),
-  );
+  const filteredShipments = previewShipments.filter(({ status }) => filter === 'all' || filter === status);
 
   useEffect(() => {
-    if (walletOpen) return;
+    if (walletOpen || trackingOpen || selected) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (selected) setSelected(null);
-      else if (showHistory) setShowHistory(false);
+      if (showHistory) setShowHistory(false);
       else if (tab !== 'home') setTab('home');
       else onExit();
       return true;
     });
     return () => back.remove();
-  }, [onExit, selected, showHistory, tab, walletOpen]);
+  }, [onExit, selected, showHistory, tab, trackingOpen, walletOpen]);
 
-  function navigate(next: Tab, nextFilter: Filter = 'all', nextSearch = '') {
-    Keyboard.dismiss();
+  function navigate(next: Tab, nextFilter: Filter = 'all') {
     setSelected(null);
     setShowHistory(false);
     setFilter(nextFilter);
-    setSearch(nextSearch);
     setTab(next);
-  }
-
-  function submitSearch() {
-    navigate('shipments', 'all', query.trim().toUpperCase());
   }
 
   function openNotification(notification: PreviewNotification) {
@@ -89,9 +87,16 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   }
 
   function goBack() {
-    if (selected) setSelected(null);
-    else if (showHistory) setShowHistory(false);
+    if (showHistory) setShowHistory(false);
     else navigate('home');
+  }
+
+  function sendCourierMessage(code: string, message: CourierMessage) {
+    setCourierChats((previous) => ({ ...previous, [code]: [...(previous[code] ?? []), message] }));
+  }
+
+  function saveReview(code: string, review: ShipmentReview) {
+    setReviews((previous) => ({ ...previous, [code]: review }));
   }
 
   if (walletOpen) {
@@ -102,6 +107,35 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
         onAddCard={() => setWallet((previous) => ({ ...previous, extraCard: true }))}
         onTopUp={(amount, method, date) => setWallet((previous) => addPreviewTopUp(previous, amount, method, date))}
         onExit={() => setWalletOpen(false)}
+      />
+    );
+  }
+
+  if (trackingOpen) {
+    return (
+      <TrackingScreen
+        recents={recentSearches}
+        courierChats={courierChats}
+        onSendCourierMessage={sendCourierMessage}
+        reviews={reviews}
+        onReview={saveReview}
+        onRemember={(code) => setRecentSearches((previous) => [code, ...previous.filter((item) => item !== code)].slice(0, 8))}
+        onRemove={(code) => setRecentSearches((previous) => previous.filter((item) => item !== code))}
+        onClear={() => setRecentSearches([])}
+        onExit={() => setTrackingOpen(false)}
+      />
+    );
+  }
+
+  if (selected) {
+    return (
+      <ShipmentJourneyScreen
+        shipment={selected}
+        messages={courierChats[selected.code] ?? []}
+        review={reviews[selected.code]}
+        onReview={(review) => saveReview(selected.code, review)}
+        onSend={(message) => sendCourierMessage(selected.code, message)}
+        onExit={() => setSelected(null)}
       />
     );
   }
@@ -139,7 +173,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
             <Ionicons name="arrow-back" size={22} color={colors.ink} />
           </Pressable>
           <Text accessibilityRole="header" style={[styles.name, styles.grow]}>
-            {selected ? 'Chi tiết vận đơn' : showHistory ? 'Lịch sử hoạt động' : tabs.find(({ id }) => id === tab)?.label}
+            {showHistory ? 'Lịch sử hoạt động' : tabs.find(({ id }) => id === tab)?.label}
           </Text>
           {isInbox && (
             <NotificationMenu
@@ -152,21 +186,11 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
       )}
 
       <ScrollView
-        key={selected?.code ?? (showHistory ? 'history' : tab)}
+        key={showHistory ? 'history' : tab}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        {selected ? (
-          <View style={styles.detail}>
-            <Text style={styles.sectionTitle}>{selected.code}</Text>
-            <Text style={styles.rowSubtitle}>{selected.shop}</Text>
-            <StatusPill status={selected.status} />
-            <Text style={styles.detailLabel}>Điểm lấy hàng</Text>
-            <Text style={styles.detailValue}>{selected.pickup}</Text>
-            <Text style={styles.detailLabel}>Điểm giao hàng</Text>
-            <Text style={styles.detailValue}>{selected.destination}</Text>
-          </View>
-        ) : showHistory ? (
+        {showHistory ? (
           <View><ActivityRows notifications={previewNotifications} today={today} onOpen={openNotification} /></View>
         ) : isHome ? (
           <>
@@ -185,24 +209,16 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
               <Text style={styles.heroCaption}>Chờ lấy hàng và đang giao</Text>
             </LinearGradient>
 
-            <View style={styles.search}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Tra cứu vận đơn"
+              onPress={() => setTrackingOpen(true)}
+              style={({ pressed }) => [styles.search, pressed && styles.pressed]}
+            >
               <Ionicons name="search-outline" size={21} color={colors.muted} />
-              <TextInput
-                accessibilityLabel="Mã vận đơn"
-                placeholder="Nhập mã vận đơn"
-                placeholderTextColor={colors.muted}
-                autoCapitalize="characters"
-                autoCorrect={false}
-                returnKeyType="search"
-                value={query}
-                onChangeText={setQuery}
-                onSubmitEditing={submitSearch}
-                style={styles.input}
-              />
-              <Pressable accessibilityRole="button" accessibilityLabel="Tra cứu vận đơn" onPress={submitSearch} style={styles.searchButton}>
-                <Ionicons name="arrow-forward" size={20} color={colors.accent} />
-              </Pressable>
-            </View>
+              <Text style={styles.searchPrompt}>Nhập mã vận đơn</Text>
+              <Ionicons name="arrow-forward" size={20} color={colors.accent} />
+            </Pressable>
 
             {[shortcuts.slice(0, 2), shortcuts.slice(2)].map((row) => (
               <View key={row[0].filter} style={styles.shortcutRow}>
@@ -233,14 +249,6 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
           </>
         ) : tab === 'shipments' ? (
           <>
-            {search.length > 0 && (
-              <View style={styles.sectionHeader}>
-                <Text style={styles.rowTitle}>Kết quả cho “{search}”</Text>
-                <Pressable accessibilityRole="button" onPress={() => { setSearch(''); setQuery(''); }} style={styles.textButton}>
-                  <Text style={styles.link}>Xóa tìm kiếm</Text>
-                </Pressable>
-              </View>
-            )}
             <View style={styles.filters}>
               {shortcuts.map((shortcut) => (
                 <Pressable key={shortcut.filter} accessibilityRole="button" accessibilityState={{ selected: filter === shortcut.filter }} onPress={() => setFilter(shortcut.filter)} style={[styles.filter, filter === shortcut.filter && styles.filterSelected]}>
@@ -256,7 +264,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
                   <Ionicons name="chevron-forward" size={16} color={colors.muted} />
                 </View>
                 <Text style={styles.rowSubtitle}>{shipment.shop}</Text>
-                <StatusPill status={shipment.status} />
+                <ShipmentStatusPill status={shipment.status} />
               </Pressable>
             ))}
           </>
@@ -311,9 +319,4 @@ function Avatar({ uri }: { uri?: string }) {
       {uri ? <Image source={{ uri }} style={styles.avatarImage} /> : <Ionicons name="person" size={21} color={colors.accent} />}
     </View>
   );
-}
-
-function StatusPill({ status }: { status: ShipmentStatus }) {
-  const { background, color, label } = shipmentStatuses[status];
-  return <Text style={[styles.status, { backgroundColor: background, color }]}>{label}</Text>;
 }

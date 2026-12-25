@@ -17,6 +17,14 @@
       "expo-font",
       "@react-native-vector-icons/ionicons",
       [
+        "expo-camera",
+        {
+          "cameraPermission": "Cho phép MDucDelivery dùng camera để quét mã vận đơn.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "Cho phép MDucDelivery chọn ảnh đại diện từ thư viện.",

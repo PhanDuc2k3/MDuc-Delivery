@@ -41,8 +41,7 @@ export const styles = StyleSheet.create({
   heroSquare: { position: 'absolute', top: 50, right: 22, width: 85, height: 85, borderRadius: 24, backgroundColor: '#FFFFFF15', transform: [{ rotate: '-17deg' }] },
   heroCube: { position: 'absolute', top: 50, right: 22, transform: [{ rotate: '-12deg' }] },
   search: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.field, borderRadius: 15, minHeight: 50, paddingHorizontal: 13, gap: 9 },
-  input: { flex: 1, minHeight: 48, color: colors.ink, fontSize: 15, paddingVertical: 8 },
-  searchButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', marginRight: -7 },
+  searchPrompt: { flex: 1, color: colors.muted, fontSize: 15, paddingVertical: 8 },
   shortcutRow: { flexDirection: 'row', gap: 10 },
   shortcut: {
     flex: 1, minHeight: 83, alignItems: 'center', justifyContent: 'center', padding: 7, gap: 5,
@@ -70,8 +69,6 @@ export const styles = StyleSheet.create({
   status: { alignSelf: 'flex-start', fontSize: 12, fontWeight: '700', borderRadius: 12, paddingHorizontal: 9, paddingVertical: 4, marginTop: 3 },
   empty: { textAlign: 'center', color: colors.muted, paddingVertical: 32 },
   detail: { gap: 7, padding: 16, borderWidth: 1, borderColor: colors.line, borderRadius: 17 },
-  detailLabel: { fontSize: 13, color: colors.muted, marginTop: 8 },
-  detailValue: { fontSize: 15, color: colors.ink, fontWeight: '700' },
   tabBar: {
     flexDirection: 'row', paddingHorizontal: 9, paddingTop: 5, paddingBottom: 3,
     borderTopWidth: 1, borderTopColor: colors.line, width: '100%', maxWidth: 540, alignSelf: 'center',
