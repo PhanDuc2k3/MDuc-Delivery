@@ -52,6 +52,10 @@ export default function App() {
         <AuthScreen
           onBackToOnboarding={() => setScreen('onboarding')}
           onPreviewHome={__DEV__ ? () => setScreen('home') : undefined}
+          onMockLogin={__DEV__ ? (profile) => {
+            setHomeProfile(profile);
+            setScreen('home');
+          } : undefined}
           onPreviewAccountSetup={__DEV__ ? (email) => {
             setSetupEmail(email);
             setScreen('accountSetup');

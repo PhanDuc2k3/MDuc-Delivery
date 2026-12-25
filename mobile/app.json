@@ -27,7 +27,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Cho phép MDucDelivery chọn ảnh đại diện từ thư viện.",
+          "photosPermission": "Cho phép MDucDelivery chọn ảnh đại diện và ảnh đính kèm từ thư viện.",
           "cameraPermission": false,
           "microphonePermission": false
         }

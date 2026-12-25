@@ -10,11 +10,12 @@ export function showCourierCallPreview() {
   Alert.alert('Gọi nhân viên giao nhận', 'Đây là bản xem thử cuộc gọi với nhân viên giao nhận.');
 }
 
-export function CourierChat({ shipment, messages, onSend, onBack }: {
+export function CourierChat({ shipment, messages, onSend, onBack, onCall = showCourierCallPreview }: {
   shipment: PreviewShipment;
   messages: readonly CourierMessage[];
   onSend: (message: CourierMessage) => void;
   onBack: () => void;
+  onCall?: () => void;
 }) {
   return (
     <ChatConversation
@@ -27,7 +28,7 @@ export function CourierChat({ shipment, messages, onSend, onBack }: {
             <Text accessibilityRole="header" style={homeStyles.name}>{courierName}</Text>
             <Text style={homeStyles.rowSubtitle}>{shipment.code} · Chat mẫu</Text>
           </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Gọi nhân viên giao nhận" onPress={showCourierCallPreview} style={homeStyles.iconButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Gọi nhân viên giao nhận" onPress={onCall} style={homeStyles.iconButton}>
             <Ionicons name="call-outline" size={21} color={colors.accent} />
           </Pressable>
         </View>

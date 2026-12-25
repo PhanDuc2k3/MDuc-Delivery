@@ -12,7 +12,7 @@ type CredentialsProps = {
   rememberAccount: boolean;
   onAccountChange: (value: string) => void;
   onRememberChange: (value: boolean) => void;
-  onValidSubmit: () => void;
+  onSubmitCredentials: (password: string) => string | undefined;
   onRecovery?: () => void;
   onAccountHelp?: () => void;
   onPreviewAccountSetup?: () => void;
@@ -26,7 +26,7 @@ export function CredentialsScreen({
   rememberAccount,
   onAccountChange,
   onRememberChange,
-  onValidSubmit,
+  onSubmitCredentials,
   onRecovery,
   onAccountHelp,
   onPreviewAccountSetup,
@@ -39,7 +39,7 @@ export function CredentialsScreen({
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [attempted, setAttempted] = useState(false);
-  const [showServiceMessage, setShowServiceMessage] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState<string>();
   const accountError = getAccountError(account, signup);
   const passwordError = password ? undefined : 'Nhập mật khẩu.';
   const confirmationError = signup ? getConfirmationError(password, confirmation) : undefined;
@@ -49,8 +49,7 @@ export function CredentialsScreen({
     if (accountError || passwordError || confirmationError) return;
 
     Keyboard.dismiss();
-    setShowServiceMessage(true);
-    onValidSubmit();
+    setSubmitMessage(onSubmitCredentials(password));
   }
 
   return (
@@ -73,7 +72,7 @@ export function CredentialsScreen({
           onSubmitEditing={() => passwordInput.current?.focus()}
           onChangeText={(value) => {
             onAccountChange(value);
-            setShowServiceMessage(false);
+            setSubmitMessage(undefined);
           }}
         />
         <PasswordField
@@ -87,7 +86,7 @@ export function CredentialsScreen({
           onSubmitEditing={signup ? () => confirmationInput.current?.focus() : submit}
           onChangeText={(value) => {
             setPassword(value);
-            setShowServiceMessage(false);
+            setSubmitMessage(undefined);
           }}
         />
         {signup && (
@@ -101,7 +100,7 @@ export function CredentialsScreen({
             onSubmitEditing={submit}
             onChangeText={(value) => {
               setConfirmation(value);
-              setShowServiceMessage(false);
+              setSubmitMessage(undefined);
             }}
           />
         )}
@@ -117,12 +116,9 @@ export function CredentialsScreen({
           <Text style={styles.rememberLabel}>Ghi nhớ tên tài khoản</Text>
         </Pressable>
         <AuthButton label={signup ? 'Đăng ký' : 'Đăng nhập'} onPress={submit} />
-        {showServiceMessage && (
+        {submitMessage && (
           <>
-            <AuthMessage>{signup
-              ? 'Đăng ký đang chờ kết nối. Bạn có thể yêu cầu người quản lý cấp tài khoản nội bộ.'
-              : 'Đăng nhập đang chờ kết nối với hệ thống xác thực.'}
-            </AuthMessage>
+            <AuthMessage>{submitMessage}</AuthMessage>
             {onPreviewAccountSetup && <AuthLink label="Xem thử thiết lập tài khoản" onPress={onPreviewAccountSetup} />}
             {onAccountHelp && <AuthLink label="Yêu cầu cấp tài khoản" onPress={onAccountHelp} />}
           </>

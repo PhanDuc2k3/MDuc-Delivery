@@ -7,12 +7,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthButton } from '../auth/AuthLayout';
 import { ShipmentStatusPill } from '../home/ShipmentStatusPill';
-import { type PreviewShipment, previewShipments } from '../home/homePreview';
+import { type PreviewShipment } from '../home/homePreview';
 import { colors, styles as homeStyles } from '../home/homeStyles';
 
 const sampleCode = 'MD247-1084';
 
-export function BarcodeScannerScreen({ onExit, onOpen }: {
+export function BarcodeScannerScreen({ shipments, onExit, onOpen }: {
+  shipments: readonly PreviewShipment[];
   onExit: () => void;
   onOpen: (shipment: PreviewShipment) => void;
 }) {
@@ -22,7 +23,7 @@ export function BarcodeScannerScreen({ onExit, onOpen }: {
   const [cameraError, setCameraError] = useState(false);
   const [code, setCode] = useState('');
   const scanLocked = useRef(false);
-  const shipment = previewShipments.find((item) => item.code === code);
+  const shipment = shipments.find((item) => item.code === code || item.code === `MD247-${code}`);
   const live = !!permission?.granted && cameraEnabled && !cameraError;
 
   useEffect(() => {

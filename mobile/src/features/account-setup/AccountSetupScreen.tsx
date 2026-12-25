@@ -122,7 +122,14 @@ export function AccountSetupScreen({ initialEmail, onExit, onPreviewHome }: {
               <AuthButton
                 label={onPreviewHome ? 'Xem thử trang chủ' : 'Về màn chào'}
                 onPress={() => onPreviewHome
-                  ? onPreviewHome({ name: profile.nickname.trim() || profile.fullName.trim(), avatar: profile.avatar })
+                  ? onPreviewHome({
+                    ...profile,
+                    fullName: profile.fullName.trim(),
+                    nickname: profile.nickname.trim(),
+                    email: profile.email.trim(),
+                    name: profile.nickname.trim() || profile.fullName.trim(),
+                    address: address.trim(),
+                  })
                   : onExit()}
               />
             </>

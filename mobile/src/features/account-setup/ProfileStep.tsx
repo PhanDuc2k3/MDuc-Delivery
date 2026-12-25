@@ -1,9 +1,9 @@
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { AuthButton, AuthField, AuthMessage, authColors } from '../auth/AuthLayout';
+import { emailPattern, formatBirthDate, isValidBirthDate, pickProfilePhoto } from '../profile/profileFields';
 import { setupStyles } from './setupStyles';
 
 export type ProfileDraft = {
@@ -33,7 +33,7 @@ export function ProfileStep({
   const [photoError, setPhotoError] = useState(false);
   const nameError = profile.fullName.trim() ? undefined : 'Nhập họ và tên.';
   const email = profile.email.trim();
-  const emailError = email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  const emailError = email && !emailPattern.test(email)
     ? 'Nhập email hợp lệ.'
     : undefined;
   const dateError = profile.birthDate && !isValidBirthDate(profile.birthDate)
@@ -49,13 +49,8 @@ export function ProfileStep({
     setPicking(true);
     setPhotoError(false);
     try {
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.85,
-      });
-      if (!result.canceled) update('avatar', result.assets[0].uri);
+      const avatar = await pickProfilePhoto();
+      if (avatar) update('avatar', avatar);
     } catch {
       setPhotoError(true);
     } finally {
@@ -135,18 +130,6 @@ export function ProfileStep({
       </View>
     </>
   );
-}
-
-function formatBirthDate(value: string) {
-  const digits = value.replace(/\D/g, '').slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join('/');
-}
-
-function isValidBirthDate(value: string) {
-  if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) return false;
-  const [day, month, year] = value.split('/').map(Number);
-  const date = new Date(year, month - 1, day);
-  return date.getDate() === day && date.getMonth() === month - 1 && date.getFullYear() === year && date <= new Date();
 }
 
 const styles = StyleSheet.create({

@@ -34,7 +34,7 @@ const fields = {
   address: { icon: 'home', placeholder: 'Số nhà, đường, phường/xã', autoComplete: 'street-address', maxLength: 180 },
 } satisfies Record<ContactField, Omit<ComponentProps<typeof AuthField>, 'label'>>;
 
-export function MakeOrderScreen({ onExit }: { onExit: () => void }) {
+export function MakeOrderScreen({ onExit, onCreate }: { onExit: () => void; onCreate: (receipt: OrderReceipt) => void }) {
   const [step, setStep] = useState<Step>('sender');
   const [draft, setDraft] = useState<Record<ContactStep, OrderContact>>({ sender: emptyContact, receiver: emptyContact });
   const [parcel, setParcel] = useState(emptyParcel);
@@ -130,7 +130,11 @@ export function MakeOrderScreen({ onExit }: { onExit: () => void }) {
         summary={summary}
         successful={confirmation.view === 'success'}
         onBack={back}
-        onConfirm={() => setConfirmation({ view: 'success', receipt: createOrderReceipt(summary) })}
+        onConfirm={() => {
+          const receipt = createOrderReceipt(summary);
+          onCreate(receipt);
+          setConfirmation({ view: 'success', receipt });
+        }}
         onReceipt={() => {
           if (confirmation.view === 'success') setConfirmation({ view: 'receipt', receipt: confirmation.receipt });
         }}

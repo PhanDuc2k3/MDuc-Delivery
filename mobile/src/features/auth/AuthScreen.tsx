@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler, Image, Keyboard, StyleSheet, Text, View } from 'react-native';
 
+import { type HomeProfile } from '../home/homePreview';
 import { AccountHelpScreen } from './AccountHelpScreen';
 import { AuthButton, AuthLayout, AuthLink, authColors } from './AuthLayout';
 import { CredentialsScreen } from './LoginScreen';
@@ -15,10 +16,12 @@ export function AuthScreen({
   onBackToOnboarding,
   onPreviewAccountSetup,
   onPreviewHome,
+  onMockLogin,
 }: {
   onBackToOnboarding: () => void;
   onPreviewAccountSetup?: (email: string) => void;
   onPreviewHome?: () => void;
+  onMockLogin?: (profile: HomeProfile) => void;
 }) {
   const [history, setHistory] = useState<Route[]>(['entry']);
   const [account, setAccount] = useState('');
@@ -71,6 +74,29 @@ export function AuthScreen({
     if (!value) void AsyncStorage.removeItem(rememberedAccountKey).catch(() => {});
   }
 
+  function rememberAccountName(value: string) {
+    if (rememberAccount) void AsyncStorage.setItem(rememberedAccountKey, value).catch(() => {});
+  }
+
+  function submitCredentials(password: string) {
+    if (signup) {
+      const email = signupEmail.trim();
+      rememberAccountName(email);
+      if (rememberAccount) setAccount(email);
+      return 'Đăng ký đang chờ kết nối. Bạn có thể yêu cầu người quản lý cấp tài khoản nội bộ.';
+    }
+    if (__DEV__ && onMockLogin) {
+      const { authenticateMockAccount } = require('./mockAccounts') as typeof import('./mockAccounts');
+      const profile = authenticateMockAccount(account, password);
+      if (!profile) return 'Tên tài khoản hoặc mật khẩu không đúng.';
+      rememberAccountName(profile.email);
+      onMockLogin(profile);
+      return;
+    }
+    rememberAccountName(account.trim());
+    return 'Đăng nhập đang chờ kết nối với hệ thống xác thực.';
+  }
+
   if (recoveryPreview) {
     return (
       <PasswordRecoveryScreen
@@ -114,13 +140,7 @@ export function AuthScreen({
             setAccount(value);
           }}
           onRememberChange={changeRememberAccount}
-          onValidSubmit={() => {
-            if (rememberAccount) {
-              const value = (signup ? signupEmail : account).trim();
-              void AsyncStorage.setItem(rememberedAccountKey, value).catch(() => {});
-              if (signup) setAccount(value);
-            }
-          }}
+          onSubmitCredentials={submitCredentials}
           onAlternate={() => open(signup ? 'login' : 'signup')}
           onAccountHelp={signup ? () => open('accountHelp') : undefined}
           onPreviewAccountSetup={signup && onPreviewAccountSetup

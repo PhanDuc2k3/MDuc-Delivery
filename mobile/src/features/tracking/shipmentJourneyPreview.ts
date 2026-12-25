@@ -1,12 +1,9 @@
+import { type ChatMessage } from '../../components/ChatConversation';
 import { type PreviewShipment, type ShipmentStatus } from '../home/homePreview';
 
 export const courierName = 'Minh An';
 
-export type CourierMessage = {
-  text: string;
-  imageUri?: string;
-  time: string;
-};
+export type CourierMessage = ChatMessage;
 
 export type CourierChats = Record<string, CourierMessage[]>;
 

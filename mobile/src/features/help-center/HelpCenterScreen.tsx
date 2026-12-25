@@ -91,7 +91,7 @@ export function HelpCenterScreen({ onExit }: { onExit: () => void }) {
   }
 
   function sendSupportMessage(message: ChatMessage) {
-    const reply = getSupportReply(message.text, !!message.imageUri);
+    const reply = getSupportReply(message.text, !!message.imageUris?.length);
     setMessages((previous) => [...previous, { ...message, outgoing: true }, { text: reply, time: message.time }]);
   }
 

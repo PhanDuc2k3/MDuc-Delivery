@@ -9,7 +9,14 @@ import { ActivityRows, NotificationList, NotificationMenu } from '../notificatio
 import { type PreviewNotification, previewNotifications } from '../notifications/notificationPreview';
 import { DropCentersScreen } from '../drop-centers/DropCentersScreen';
 import { HelpCenterScreen } from '../help-center/HelpCenterScreen';
+import { InboxScreen } from '../inbox/InboxScreen';
+import { createInboxPreview } from '../inbox/inboxPreview';
 import { MakeOrderScreen } from '../make-order/MakeOrderScreen';
+import { MyOrdersScreen } from '../my-orders/MyOrdersScreen';
+import { createMyOrders, orderFromReceipt, type OrderFilter } from '../my-orders/myOrdersPreview';
+import { ProfileScreen } from '../profile/ProfileScreen';
+import { defaultProfileSettings } from '../profile/profileSettings';
+import { type ProfileColors } from '../profile/profileStyles';
 import { CheckRatesScreen } from '../rates/CheckRatesScreen';
 import { ShipmentJourneyScreen } from '../tracking/ShipmentJourneyScreen';
 import { type ShipmentReview } from '../tracking/ShipmentReviewModal';
@@ -17,32 +24,34 @@ import { TrackingScreen } from '../tracking/TrackingScreen';
 import { type CourierChats, type CourierMessage } from '../tracking/shipmentJourneyPreview';
 import { WalletScreen } from '../wallet/WalletScreen';
 import { addPreviewTopUp, createWalletPreview } from '../wallet/walletPreview';
-import { type HomeProfile, type PreviewShipment, type ShipmentStatus, previewShipments, shipmentStatuses } from './homePreview';
+import { type HomeProfile, type PreviewShipment, type ShipmentDirection, type ShipmentStatus, shipmentStatuses } from './homePreview';
 import { colors, styles } from './homeStyles';
-import { ShipmentStatusPill } from './ShipmentStatusPill';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
-type Tab = 'home' | 'shipments' | 'notifications' | 'profile';
-type Filter = 'all' | ShipmentStatus;
+type Tab = 'home' | 'shipments' | 'inbox' | 'notifications' | 'profile';
 
 const tabs: { id: Tab; label: string; icon: IconName; selectedIcon: IconName }[] = [
   { id: 'home', label: 'Trang chủ', icon: 'home-outline', selectedIcon: 'home' },
   { id: 'shipments', label: 'Vận đơn', icon: 'receipt-outline', selectedIcon: 'receipt' },
-  { id: 'notifications', label: 'Thông báo', icon: 'notifications-outline', selectedIcon: 'notifications' },
+  { id: 'inbox', label: 'Hộp thư', icon: 'chatbubble-ellipses-outline', selectedIcon: 'chatbubble-ellipses' },
   { id: 'profile', label: 'Hồ sơ', icon: 'person-outline', selectedIcon: 'person' },
 ];
 
-const shortcuts: { filter: Filter; label: string; icon: IconName }[] = [
+const shortcuts: { filter: OrderFilter; label: string; icon: IconName }[] = [
   { filter: 'all', label: 'Tất cả vận đơn', icon: 'file-tray-full-outline' },
   ...Object.entries(shipmentStatuses).map(([filter, status]) => ({
     filter: filter as ShipmentStatus, label: status.label, icon: status.icon,
   })),
 ];
-const pendingCount = previewShipments.filter(({ status }) => status !== 'DELIVERED').length;
-
-export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit: () => void }) {
+export function HomeScreen({ profile: initialProfile, onExit }: { profile?: HomeProfile; onExit: () => void }) {
   const [tab, setTab] = useState<Tab>('home');
-  const [filter, setFilter] = useState<Filter>('all');
+  const [profile, setProfile] = useState<HomeProfile>(initialProfile ?? { name: '' });
+  const [profileSettings, setProfileSettings] = useState(defaultProfileSettings);
+  const [inbox, setInbox] = useState(createInboxPreview);
+  const [filter, setFilter] = useState<OrderFilter>('all');
+  const [direction, setDirection] = useState<ShipmentDirection>('received');
+  const [orders, setOrders] = useState(createMyOrders);
+  const [shipmentIssues, setShipmentIssues] = useState<Record<string, string>>({});
   const [trackingOpen, setTrackingOpen] = useState(false);
   const [ratesOpen, setRatesOpen] = useState(false);
   const [dropCentersOpen, setDropCentersOpen] = useState(false);
@@ -61,12 +70,14 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   ));
   const [today] = useState(() => new Date());
   const isHome = tab === 'home' && !showHistory;
-  const isInbox = tab === 'notifications' && !showHistory;
-  const name = profile?.name || 'Nhân viên giao nhận';
-  const filteredShipments = previewShipments.filter(({ status }) => filter === 'all' || filter === status);
+  const isNotifications = tab === 'notifications' && !showHistory;
+  const unreadChatCount = inbox.threads.reduce((count, thread) => count + thread.unread, 0);
+  const name = profile.name || 'Nhân viên giao nhận';
+  const shipments = orders.map(({ shipment }) => shipment);
+  const pendingCount = shipments.filter(({ status }) => status !== 'DELIVERED').length;
 
   useEffect(() => {
-    if (walletOpen || trackingOpen || ratesOpen || dropCentersOpen || makeOrderOpen || helpOpen || selected) return;
+    if (walletOpen || trackingOpen || ratesOpen || dropCentersOpen || makeOrderOpen || helpOpen || selected || tab === 'profile' || tab === 'inbox' || tab === 'shipments') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (showHistory) setShowHistory(false);
       else if (tab !== 'home') setTab('home');
@@ -76,7 +87,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
     return () => back.remove();
   }, [dropCentersOpen, helpOpen, makeOrderOpen, onExit, ratesOpen, selected, showHistory, tab, trackingOpen, walletOpen]);
 
-  function navigate(next: Tab, nextFilter: Filter = 'all') {
+  function navigate(next: Tab, nextFilter: OrderFilter = 'all') {
     setSelected(null);
     setShowHistory(false);
     setFilter(nextFilter);
@@ -84,7 +95,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   }
 
   function openNotification(notification: PreviewNotification) {
-    const shipment = previewShipments.find(({ code }) => code === notification.code);
+    const shipment = shipments.find(({ code }) => code === notification.code);
     if (!shipment) return;
     setUnreadIds((previous) => {
       const next = new Set(previous);
@@ -107,10 +118,50 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
     setReviews((previous) => ({ ...previous, [code]: review }));
   }
 
+  function renderJourney(shipment: PreviewShipment, onBack: () => void, fromOrders = false) {
+    const { code } = shipment;
+    return (
+      <ShipmentJourneyScreen
+        shipment={shipment}
+        messages={courierChats[code] ?? []}
+        review={reviews[code]}
+        onReview={(review) => saveReview(code, review)}
+        onSend={(message) => sendCourierMessage(code, message)}
+        onExit={onBack}
+        orderIssue={fromOrders ? {
+          description: shipmentIssues[code],
+          onSave: (description) => setShipmentIssues((previous) => ({ ...previous, [code]: description })),
+        } : undefined}
+      />
+    );
+  }
+
+  function renderTabBar(palette: Pick<ProfileColors, 'accent' | 'muted' | 'line' | 'mint'> = colors) {
+    return (
+      <View style={[styles.tabBar, { borderTopColor: palette.line }]}>
+        {tabs.map(({ id, label, icon, selectedIcon }) => {
+          const active = tab === id || (id === 'home' && tab === 'notifications');
+          const hasUnreadChats = id === 'inbox' && unreadChatCount > 0;
+          return (
+            <Pressable key={id} accessibilityRole="tab"
+              accessibilityLabel={hasUnreadChats ? `${label}, ${unreadChatCount} tin chưa đọc` : label}
+              accessibilityState={{ selected: active }} onPress={() => navigate(id)} style={styles.tab}>
+              <View style={[styles.tabIcon, active && { backgroundColor: palette.mint }]}>
+                <Ionicons name={active ? selectedIcon : icon} size={21} color={active ? palette.accent : palette.muted} />
+                {hasUnreadChats && <View style={styles.bellDot} />}
+              </View>
+              <Text style={[styles.tabLabel, { color: active ? palette.accent : palette.muted }, active && styles.tabLabelSelected]}>{label}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    );
+  }
+
   if (walletOpen) {
     return (
       <WalletScreen
-        name={profile?.name || 'MDucDelivery'}
+        name={profile.name || 'MDucDelivery'}
         wallet={wallet}
         onAddCard={() => setWallet((previous) => ({ ...previous, extraCard: true }))}
         onTopUp={(amount, method, date) => setWallet((previous) => addPreviewTopUp(previous, amount, method, date))}
@@ -122,16 +173,24 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   if (ratesOpen) return <CheckRatesScreen onExit={() => setRatesOpen(false)} />;
 
   if (dropCentersOpen) {
-    return <DropCentersScreen avatar={profile?.avatar} onExit={() => setDropCentersOpen(false)} />;
+    return <DropCentersScreen avatar={profile.avatar} onExit={() => setDropCentersOpen(false)} />;
   }
 
-  if (makeOrderOpen) return <MakeOrderScreen onExit={() => setMakeOrderOpen(false)} />;
+  if (makeOrderOpen) {
+    return <MakeOrderScreen onExit={() => setMakeOrderOpen(false)} onCreate={(receipt) => {
+      const order = orderFromReceipt(receipt);
+      setOrders((previous) => [order, ...previous]);
+      setDirection('sent');
+      setFilter('all');
+    }} />;
+  }
 
   if (helpOpen) return <HelpCenterScreen onExit={() => setHelpOpen(false)} />;
 
   if (trackingOpen) {
     return (
       <TrackingScreen
+        shipments={shipments}
         recents={recentSearches}
         courierChats={courierChats}
         onSendCourierMessage={sendCourierMessage}
@@ -145,17 +204,35 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
     );
   }
 
-  if (selected) {
+  if (selected) return renderJourney(selected, () => setSelected(null));
+
+  if (tab === 'shipments') {
     return (
-      <ShipmentJourneyScreen
-        shipment={selected}
-        messages={courierChats[selected.code] ?? []}
-        review={reviews[selected.code]}
-        onReview={(review) => saveReview(selected.code, review)}
-        onSend={(message) => sendCourierMessage(selected.code, message)}
-        onExit={() => setSelected(null)}
+      <MyOrdersScreen orders={orders} direction={direction} filter={filter}
+        onDirectionChange={setDirection} onFilterChange={setFilter}
+        onCreateOrder={() => setMakeOrderOpen(true)} onExit={goBack}
+        renderJourney={(shipment, onBack) => renderJourney(shipment, onBack, true)} tabBar={renderTabBar()} />
+    );
+  }
+
+  if (tab === 'profile') {
+    return (
+      <ProfileScreen
+        profile={profile}
+        settings={profileSettings}
+        onSettingsChange={setProfileSettings}
+        onSave={setProfile}
+        onBackToHome={goBack}
+        onWallet={() => setWalletOpen(true)}
+        onHelp={() => setHelpOpen(true)}
+        onExit={onExit}
+        tabBar={renderTabBar}
       />
     );
+  }
+
+  if (tab === 'inbox') {
+    return <InboxScreen inbox={inbox} onChange={setInbox} onExit={goBack} tabBar={renderTabBar()} />;
   }
 
   return (
@@ -164,7 +241,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
       {isHome ? (
         <View style={styles.header}>
           <Pressable accessibilityRole="button" accessibilityLabel="Mở hồ sơ" onPress={() => navigate('profile')}>
-            <Avatar uri={profile?.avatar} />
+            <Avatar uri={profile.avatar} />
           </Pressable>
           <View style={styles.grow}>
             <Text style={styles.greeting}>Xin chào,</Text>
@@ -191,9 +268,9 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
             <Ionicons name="arrow-back" size={22} color={colors.ink} />
           </Pressable>
           <Text accessibilityRole="header" style={[styles.name, styles.grow]}>
-            {showHistory ? 'Lịch sử hoạt động' : tabs.find(({ id }) => id === tab)?.label}
+            {showHistory ? 'Lịch sử hoạt động' : 'Thông báo'}
           </Text>
-          {isInbox && (
+          {isNotifications && (
             <NotificationMenu
               canMarkRead={unreadIds.size > 0}
               onMarkRead={() => setUnreadIds(new Set())}
@@ -295,28 +372,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
               <ActivityRows notifications={previewNotifications.slice(0, 3)} today={today} compact onOpen={openNotification} />
             </View>
           </>
-        ) : tab === 'shipments' ? (
-          <>
-            <View style={styles.filters}>
-              {shortcuts.map((shortcut) => (
-                <Pressable key={shortcut.filter} accessibilityRole="button" accessibilityState={{ selected: filter === shortcut.filter }} onPress={() => setFilter(shortcut.filter)} style={[styles.filter, filter === shortcut.filter && styles.filterSelected]}>
-                  <Text style={[styles.filterLabel, filter === shortcut.filter && styles.link]}>{shortcut.label}</Text>
-                </Pressable>
-              ))}
-            </View>
-            {filteredShipments.length === 0 && <Text accessibilityLiveRegion="polite" style={styles.empty}>Không tìm thấy vận đơn phù hợp.</Text>}
-            {filteredShipments.map((shipment) => (
-              <Pressable key={shipment.code} accessibilityRole="button" onPress={() => setSelected(shipment)} style={styles.shipment}>
-                <View style={styles.sectionHeader}>
-                  <Text style={styles.rowTitle}>{shipment.code}</Text>
-                  <Ionicons name="chevron-forward" size={16} color={colors.muted} />
-                </View>
-                <Text style={styles.rowSubtitle}>{shipment.shop}</Text>
-                <ShipmentStatusPill status={shipment.status} />
-              </Pressable>
-            ))}
-          </>
-        ) : isInbox ? (
+        ) : (
           <NotificationList
             today={today}
             unreadIds={unreadIds}
@@ -324,46 +380,10 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
             onFilterChange={setUnreadOnly}
             onOpen={openNotification}
           />
-        ) : (
-          <View style={styles.detail}>
-            <Avatar uri={profile?.avatar} />
-            <Text style={styles.sectionTitle}>{name}</Text>
-            <Text style={styles.rowSubtitle}>Bản xem thử</Text>
-            <Pressable accessibilityRole="button" onPress={() => setWalletOpen(true)} style={styles.row}>
-              <View style={[styles.rowIcon, styles.walletIcon]}>
-                <Ionicons name="wallet-outline" size={21} color={colors.accent} />
-              </View>
-              <Text style={[styles.rowTitle, styles.grow]}>Ví của tôi</Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.accent} />
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => setHelpOpen(true)} style={styles.row}>
-              <View style={[styles.rowIcon, styles.walletIcon]}>
-                <Ionicons name="help-circle-outline" size={22} color={colors.accent} />
-              </View>
-              <Text style={[styles.rowTitle, styles.grow]}>Trung tâm trợ giúp</Text>
-              <Ionicons name="chevron-forward" size={16} color={colors.accent} />
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={onExit} style={styles.textButton}>
-              <Ionicons name="log-out-outline" size={21} color={colors.accent} />
-              <Text style={styles.link}>Thoát bản xem thử</Text>
-            </Pressable>
-          </View>
         )}
       </ScrollView>
 
-      <View style={styles.tabBar}>
-        {tabs.map(({ id, label, icon, selectedIcon }) => {
-          const active = tab === id;
-          return (
-            <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={() => navigate(id)} style={styles.tab}>
-              <View style={[styles.tabIcon, active && styles.tabIconSelected]}>
-                <Ionicons name={active ? selectedIcon : icon} size={21} color={active ? colors.accent : colors.muted} />
-              </View>
-              <Text style={[styles.tabLabel, active && styles.tabLabelSelected]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {renderTabBar()}
     </SafeAreaView>
   );
 }

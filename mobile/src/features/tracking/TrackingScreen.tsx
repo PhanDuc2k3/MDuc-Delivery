@@ -6,7 +6,7 @@ import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, Scrol
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ShipmentStatusPill } from '../home/ShipmentStatusPill';
-import { type PreviewShipment, previewShipments } from '../home/homePreview';
+import { type PreviewShipment } from '../home/homePreview';
 import { colors, styles as homeStyles } from '../home/homeStyles';
 import { BarcodeScannerScreen } from './BarcodeScannerScreen';
 import { ShipmentJourneyScreen } from './ShipmentJourneyScreen';
@@ -16,7 +16,8 @@ import { type CourierChats, type CourierMessage } from './shipmentJourneyPreview
 const maxQueryLength = 64;
 const sampleCode = 'MD247-1085';
 
-export function TrackingScreen({ recents, courierChats, onSendCourierMessage, reviews, onReview, onRemember, onRemove, onClear, onExit }: {
+export function TrackingScreen({ shipments, recents, courierChats, onSendCourierMessage, reviews, onReview, onRemember, onRemove, onClear, onExit }: {
+  shipments: readonly PreviewShipment[];
   recents: string[];
   courierChats: CourierChats;
   onSendCourierMessage: (code: string, message: CourierMessage) => void;
@@ -34,7 +35,7 @@ export function TrackingScreen({ recents, courierChats, onSendCourierMessage, re
   const [message, setMessage] = useState('');
   const [selected, setSelected] = useState<PreviewShipment | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
-  const matches = query ? previewShipments.filter(({ code }) => code.includes(query)) : [];
+  const matches = query ? shipments.filter(({ code }) => code.includes(query)) : [];
   const canSubmit = draft.trim().length > 0;
 
   const back = useCallback(() => {
@@ -96,7 +97,7 @@ export function TrackingScreen({ recents, courierChats, onSendCourierMessage, re
 
   if (scannerOpen) {
     return (
-      <BarcodeScannerScreen onExit={() => setScannerOpen(false)} onOpen={(shipment) => {
+      <BarcodeScannerScreen shipments={shipments} onExit={() => setScannerOpen(false)} onOpen={(shipment) => {
         search(shipment.code);
         setScannerOpen(false);
         setSelected(shipment);
