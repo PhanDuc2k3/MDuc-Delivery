@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ActivityRows, NotificationList, NotificationMenu } from '../notifications/NotificationViews';
 import { type PreviewNotification, previewNotifications } from '../notifications/notificationPreview';
+import { CheckRatesScreen } from '../rates/CheckRatesScreen';
 import { ShipmentJourneyScreen } from '../tracking/ShipmentJourneyScreen';
 import { type ShipmentReview } from '../tracking/ShipmentReviewModal';
 import { TrackingScreen } from '../tracking/TrackingScreen';
@@ -40,6 +41,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   const [tab, setTab] = useState<Tab>('home');
   const [filter, setFilter] = useState<Filter>('all');
   const [trackingOpen, setTrackingOpen] = useState(false);
+  const [ratesOpen, setRatesOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [selected, setSelected] = useState<PreviewShipment | null>(null);
   const [courierChats, setCourierChats] = useState<CourierChats>({});
@@ -58,7 +60,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   const filteredShipments = previewShipments.filter(({ status }) => filter === 'all' || filter === status);
 
   useEffect(() => {
-    if (walletOpen || trackingOpen || selected) return;
+    if (walletOpen || trackingOpen || ratesOpen || selected) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (showHistory) setShowHistory(false);
       else if (tab !== 'home') setTab('home');
@@ -66,7 +68,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
       return true;
     });
     return () => back.remove();
-  }, [onExit, selected, showHistory, tab, trackingOpen, walletOpen]);
+  }, [onExit, ratesOpen, selected, showHistory, tab, trackingOpen, walletOpen]);
 
   function navigate(next: Tab, nextFilter: Filter = 'all') {
     setSelected(null);
@@ -110,6 +112,8 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
       />
     );
   }
+
+  if (ratesOpen) return <CheckRatesScreen onExit={() => setRatesOpen(false)} />;
 
   if (trackingOpen) {
     return (
@@ -218,6 +222,16 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
               <Ionicons name="search-outline" size={21} color={colors.muted} />
               <Text style={styles.searchPrompt}>Nhập mã vận đơn</Text>
               <Ionicons name="arrow-forward" size={20} color={colors.accent} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setRatesOpen(true)}
+              style={({ pressed }) => [styles.search, pressed && styles.pressed]}
+            >
+              <Ionicons name="calculator-outline" size={21} color={colors.accent} />
+              <Text style={[styles.searchPrompt, styles.rowTitle]}>Tra cước</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.accent} />
             </Pressable>
 
             {[shortcuts.slice(0, 2), shortcuts.slice(2)].map((row) => (
