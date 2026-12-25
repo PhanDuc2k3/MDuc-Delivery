@@ -4,15 +4,18 @@ import { initialWindowMetrics, SafeAreaProvider } from 'react-native-safe-area-c
 
 import { AccountSetupScreen } from './src/features/account-setup/AccountSetupScreen';
 import { AuthScreen } from './src/features/auth/AuthScreen';
+import { HomeScreen } from './src/features/home/HomeScreen';
+import { type HomeProfile } from './src/features/home/homePreview';
 import { OnboardingScreen, SplashScreen } from './src/features/onboarding/OnboardingScreen';
 
 const onboardingKey = 'mducdelivery:onboarding-complete';
 const splashDuration = 650;
-type Screen = 'splash' | 'onboarding' | 'auth' | 'accountSetup';
+type Screen = 'splash' | 'onboarding' | 'auth' | 'accountSetup' | 'home';
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('splash');
   const [setupEmail, setSetupEmail] = useState('');
+  const [homeProfile, setHomeProfile] = useState<HomeProfile>();
 
   useEffect(() => {
     let active = true;
@@ -48,6 +51,7 @@ export default function App() {
       {screen === 'auth' && (
         <AuthScreen
           onBackToOnboarding={() => setScreen('onboarding')}
+          onPreviewHome={__DEV__ ? () => setScreen('home') : undefined}
           onPreviewAccountSetup={__DEV__ ? (email) => {
             setSetupEmail(email);
             setScreen('accountSetup');
@@ -57,11 +61,22 @@ export default function App() {
       {screen === 'accountSetup' && (
         <AccountSetupScreen
           initialEmail={setupEmail}
+          onPreviewHome={__DEV__ ? (profile) => {
+            setHomeProfile(profile);
+            setSetupEmail('');
+            setScreen('home');
+          } : undefined}
           onExit={() => {
             setSetupEmail('');
             setScreen('auth');
           }}
         />
+      )}
+      {screen === 'home' && (
+        <HomeScreen profile={homeProfile} onExit={() => {
+          setHomeProfile(undefined);
+          setScreen('auth');
+        }} />
       )}
     </SafeAreaProvider>
   );

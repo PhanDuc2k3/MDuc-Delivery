@@ -5,6 +5,7 @@ import { BackHandler, Keyboard, KeyboardAvoidingView, Platform, Pressable, Scrol
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AuthButton, authColors } from '../auth/AuthLayout';
+import { type HomeProfile } from '../home/homePreview';
 import { AddressStep, type MapPoint } from './AddressStep';
 import { ProfileStep, type ProfileDraft } from './ProfileStep';
 import { BiometricsStep, PinStep } from './SecuritySteps';
@@ -12,7 +13,11 @@ import { setupStyles } from './setupStyles';
 
 const steps = ['Hồ sơ của bạn', 'Ghim địa chỉ', 'Tạo mã PIN', 'Thiết lập sinh trắc học'];
 
-export function AccountSetupScreen({ initialEmail, onExit }: { initialEmail: string; onExit: () => void }) {
+export function AccountSetupScreen({ initialEmail, onExit, onPreviewHome }: {
+  initialEmail: string;
+  onExit: () => void;
+  onPreviewHome?: (profile: HomeProfile) => void;
+}) {
   const [step, setStep] = useState(0);
   const [profile, setProfile] = useState<ProfileDraft>({
     fullName: '',
@@ -114,7 +119,12 @@ export function AccountSetupScreen({ initialEmail, onExit }: { initialEmail: str
                 <Text accessibilityRole="header" style={styles.completeTitle}>Đã xem hết các bước</Text>
                 <Text style={styles.completeText}>Hồ sơ, ghim địa chỉ và mã PIN thử chỉ dùng trong phiên xem trước.</Text>
               </View>
-              <AuthButton label="Về màn chào" onPress={onExit} />
+              <AuthButton
+                label={onPreviewHome ? 'Xem thử trang chủ' : 'Về màn chào'}
+                onPress={() => onPreviewHome
+                  ? onPreviewHome({ name: profile.nickname.trim() || profile.fullName.trim(), avatar: profile.avatar })
+                  : onExit()}
+              />
             </>
           )}
         </ScrollView>

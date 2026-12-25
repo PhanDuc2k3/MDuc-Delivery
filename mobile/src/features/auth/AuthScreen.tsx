@@ -14,9 +14,11 @@ type Route = 'entry' | 'login' | 'signup' | 'recovery' | 'recoveryHelp' | 'accou
 export function AuthScreen({
   onBackToOnboarding,
   onPreviewAccountSetup,
+  onPreviewHome,
 }: {
   onBackToOnboarding: () => void;
   onPreviewAccountSetup?: (email: string) => void;
+  onPreviewHome?: () => void;
 }) {
   const [history, setHistory] = useState<Route[]>(['entry']);
   const [account, setAccount] = useState('');
@@ -98,6 +100,7 @@ export function AuthScreen({
           </View>
           <View style={styles.entryFooter}>
             <AuthLink prompt="Chưa có tài khoản?" label="Đăng ký" onPress={() => open('signup')} />
+            {onPreviewHome && <AuthLink label="Xem thử trang chủ" onPress={onPreviewHome} />}
           </View>
         </View>
       )}
@@ -144,5 +147,5 @@ const styles = StyleSheet.create({
   illustration: { width: '100%', maxWidth: 240, height: 205 },
   title: { color: authColors.ink, fontSize: 36, fontWeight: '800', textAlign: 'center', letterSpacing: -0.8 },
   actions: { gap: 22 },
-  entryFooter: { marginTop: 'auto', paddingTop: 16 },
+  entryFooter: { marginTop: 'auto', paddingTop: 16, gap: 6 },
 });
