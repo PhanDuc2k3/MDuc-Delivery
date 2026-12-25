@@ -29,13 +29,6 @@ export function suggestAddresses(query: string, otherAddress: string) {
   });
 }
 
-export function parseWeight(value: string) {
-  const text = value.trim();
-  if (!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(text)) return 0;
-  const weight = Number(text.replace(',', '.'));
-  return Number.isFinite(weight) && weight > 0 ? weight : 0;
-}
-
 export function getPreviewRates(weight: number) {
   const extraKg = Math.max(0, Math.ceil(weight) - 1);
   return services.map((service) => ({ ...service, amount: service.base + extraKg * service.extra }));

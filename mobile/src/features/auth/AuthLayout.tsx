@@ -69,6 +69,7 @@ export function AuthField({
   icon,
   showLabel = true,
   error,
+  leading,
   trailing,
   onBlur,
   onFocus,
@@ -78,6 +79,7 @@ export function AuthField({
   icon: IconName;
   showLabel?: boolean;
   error?: string;
+  leading?: ReactNode;
   trailing?: (focused: boolean) => ReactNode;
 }) {
   const [focused, setFocused] = useState(false);
@@ -85,7 +87,7 @@ export function AuthField({
     <View style={styles.fieldGroup}>
       {showLabel && <Text style={styles.label}>{label}</Text>}
       <View style={[styles.field, focused && styles.fieldFocused, error && styles.fieldInvalid]}>
-        <Ionicons name={icon} size={20} color={focused ? authColors.accent : input.value ? authColors.ink : authColors.muted} />
+        {leading ?? <Ionicons name={icon} size={20} color={focused ? authColors.accent : input.value ? authColors.ink : authColors.muted} />}
         <TextInput
           {...input}
           accessibilityLabel={label}

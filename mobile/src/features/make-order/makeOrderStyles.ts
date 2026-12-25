@@ -1,0 +1,91 @@
+import { StyleSheet } from 'react-native';
+
+import { authColors } from '../auth/AuthLayout';
+
+export const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: '#FFFFFF' },
+  header: {
+    width: '100%', maxWidth: 540, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 7,
+    minHeight: 60, paddingHorizontal: 12, paddingVertical: 4,
+  },
+  iconButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 14 },
+  title: { flex: 1, color: authColors.ink, fontSize: 22, fontWeight: '800' },
+  progress: {
+    width: '100%', maxWidth: 540, alignSelf: 'center', flexDirection: 'row', alignItems: 'flex-start',
+    paddingHorizontal: 10, paddingTop: 7, paddingBottom: 13, borderBottomWidth: 1, borderBottomColor: authColors.border,
+  },
+  progressLine: {
+    position: 'absolute', left: '12%', right: '12%', top: 23, borderWidth: 1,
+    borderColor: '#C4D6D1', borderStyle: 'dashed', borderRadius: 1,
+  },
+  step: { flex: 1, minHeight: 51, alignItems: 'center', gap: 4, paddingHorizontal: 2 },
+  stepDot: {
+    width: 32, height: 32, borderRadius: 17, borderWidth: 2, borderColor: '#FFFFFF',
+    backgroundColor: '#6B7F7A', alignItems: 'center', justifyContent: 'center',
+  },
+  stepDotActive: { backgroundColor: authColors.accent },
+  stepNumber: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+  stepLabel: { color: authColors.muted, fontSize: 11, fontWeight: '600', textAlign: 'center' },
+  stepLabelActive: { color: authColors.accent, fontWeight: '800' },
+  form: {
+    flexGrow: 1, width: '100%', maxWidth: 540, alignSelf: 'center',
+    gap: 15, paddingHorizontal: 20, paddingTop: 17, paddingBottom: 16,
+  },
+  footer: { marginTop: 'auto', paddingTop: 5 },
+  finishFooter: { width: '100%', maxWidth: 540, alignSelf: 'center', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 12 },
+  flex: { flex: 1 },
+  fieldGroup: { gap: 7 },
+  fieldLabel: { color: authColors.ink, fontSize: 14, fontWeight: '700' },
+  selectField: {
+    flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 56, paddingHorizontal: 13, paddingVertical: 9,
+    borderWidth: 1, borderColor: 'transparent', borderRadius: 14, backgroundColor: authColors.field,
+  },
+  selectValue: { flex: 1, color: authColors.ink, fontSize: 15, fontWeight: '600' },
+  placeholder: { color: authColors.muted, fontWeight: '400' },
+  measureField: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 50, paddingHorizontal: 10,
+    borderWidth: 1, borderColor: 'transparent', borderRadius: 13, backgroundColor: authColors.field,
+  },
+  measureInput: { flex: 1, minWidth: 0, minHeight: 48, color: authColors.ink, fontSize: 16, paddingVertical: 7 },
+  fieldFocused: { borderColor: authColors.accent, backgroundColor: authColors.active },
+  fieldInvalid: { borderColor: authColors.error },
+  unit: { color: authColors.muted, fontSize: 12 },
+  dimensionRow: { flexDirection: 'row', gap: 7 },
+  dimension: { flex: 1, gap: 4 },
+  dimensionLabel: { color: authColors.muted, fontSize: 12, fontWeight: '600' },
+  error: { color: authColors.error, fontSize: 13 },
+  dialButton: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, borderRadius: 8,
+    paddingRight: 8, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: '#B8CBC6',
+  },
+  dialCode: { color: authColors.ink, fontSize: 14, fontWeight: '600' },
+  flag: { fontSize: 19 },
+  overlay: { flex: 1, justifyContent: 'flex-end', backgroundColor: '#101B27AA' },
+  backdrop: StyleSheet.absoluteFill,
+  sheet: {
+    width: '100%', maxWidth: 540, maxHeight: '85%', alignSelf: 'center', backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 27, borderTopRightRadius: 27, gap: 9, paddingHorizontal: 18, paddingBottom: 14,
+  },
+  handle: { alignSelf: 'center', height: 4, width: 34, borderRadius: 2, marginTop: 8, backgroundColor: '#C9D9D5' },
+  sheetHeading: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: authColors.border },
+  sheetTitle: { flex: 1, color: authColors.ink, fontSize: 19, fontWeight: '800', paddingVertical: 7 },
+  regionRow: {
+    flexDirection: 'row', alignItems: 'center', minHeight: 52, gap: 10, paddingHorizontal: 7, paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: authColors.border,
+  },
+  regionName: { flex: 1, color: authColors.ink, fontSize: 15, fontWeight: '700' },
+  shippingList: { gap: 9, padding: 4, paddingBottom: 8 },
+  optionCard: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, padding: 10, borderWidth: 1, borderColor: '#ECF1EF',
+    borderRadius: 15, backgroundColor: '#FFFFFF', boxShadow: '0px 2px 9px #11443914',
+  },
+  optionSelected: { borderColor: '#8DCABC', backgroundColor: '#F5FBF9' },
+  shippingIcon: { width: 44, height: 44, borderRadius: 15, backgroundColor: authColors.active, alignItems: 'center', justifyContent: 'center' },
+  optionTitle: { color: authColors.ink, fontSize: 15, fontWeight: '800' },
+  amount: { flexShrink: 1, color: authColors.accent, fontWeight: '800', fontSize: 14, textAlign: 'right' },
+  paymentPrompt: { color: authColors.ink, fontSize: 15, fontWeight: '600' },
+  paymentList: { gap: 10 },
+  paymentOption: { minHeight: 58, paddingHorizontal: 13 },
+  pressed: { backgroundColor: authColors.active },
+  reviewValue: { color: authColors.muted, fontSize: 14 },
+});

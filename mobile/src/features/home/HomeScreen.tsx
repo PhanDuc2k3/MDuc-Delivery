@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityRows, NotificationList, NotificationMenu } from '../notifications/NotificationViews';
 import { type PreviewNotification, previewNotifications } from '../notifications/notificationPreview';
 import { DropCentersScreen } from '../drop-centers/DropCentersScreen';
+import { MakeOrderScreen } from '../make-order/MakeOrderScreen';
 import { CheckRatesScreen } from '../rates/CheckRatesScreen';
 import { ShipmentJourneyScreen } from '../tracking/ShipmentJourneyScreen';
 import { type ShipmentReview } from '../tracking/ShipmentReviewModal';
@@ -44,6 +45,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   const [trackingOpen, setTrackingOpen] = useState(false);
   const [ratesOpen, setRatesOpen] = useState(false);
   const [dropCentersOpen, setDropCentersOpen] = useState(false);
+  const [makeOrderOpen, setMakeOrderOpen] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [selected, setSelected] = useState<PreviewShipment | null>(null);
   const [courierChats, setCourierChats] = useState<CourierChats>({});
@@ -62,7 +64,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   const filteredShipments = previewShipments.filter(({ status }) => filter === 'all' || filter === status);
 
   useEffect(() => {
-    if (walletOpen || trackingOpen || ratesOpen || dropCentersOpen || selected) return;
+    if (walletOpen || trackingOpen || ratesOpen || dropCentersOpen || makeOrderOpen || selected) return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (showHistory) setShowHistory(false);
       else if (tab !== 'home') setTab('home');
@@ -70,7 +72,7 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
       return true;
     });
     return () => back.remove();
-  }, [dropCentersOpen, onExit, ratesOpen, selected, showHistory, tab, trackingOpen, walletOpen]);
+  }, [dropCentersOpen, makeOrderOpen, onExit, ratesOpen, selected, showHistory, tab, trackingOpen, walletOpen]);
 
   function navigate(next: Tab, nextFilter: Filter = 'all') {
     setSelected(null);
@@ -120,6 +122,8 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
   if (dropCentersOpen) {
     return <DropCentersScreen avatar={profile?.avatar} onExit={() => setDropCentersOpen(false)} />;
   }
+
+  if (makeOrderOpen) return <MakeOrderScreen onExit={() => setMakeOrderOpen(false)} />;
 
   if (trackingOpen) {
     return (
@@ -247,6 +251,16 @@ export function HomeScreen({ profile, onExit }: { profile?: HomeProfile; onExit:
             >
               <Ionicons name="location-outline" size={21} color={colors.accent} />
               <Text style={[styles.searchPrompt, styles.rowTitle]}>Điểm gửi gần bạn</Text>
+              <Ionicons name="chevron-forward" size={18} color={colors.accent} />
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setMakeOrderOpen(true)}
+              style={({ pressed }) => [styles.search, pressed && styles.pressed]}
+            >
+              <Ionicons name="add-circle-outline" size={21} color={colors.accent} />
+              <Text style={[styles.searchPrompt, styles.rowTitle]}>Tạo đơn</Text>
               <Ionicons name="chevron-forward" size={18} color={colors.accent} />
             </Pressable>
 

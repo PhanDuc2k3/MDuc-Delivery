@@ -7,7 +7,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { colors, styles } from './ratesStyles';
-import { getPreviewRates, normalizeAddress, parseWeight, sampleRoute, suggestAddresses } from './ratesPreview';
+import { parsePositiveDecimal } from '../../utils/parsePositiveDecimal';
+import { getPreviewRates, normalizeAddress, sampleRoute, suggestAddresses } from './ratesPreview';
 
 const fields = [
   { id: 'pickup', label: 'Địa chỉ lấy hàng', icon: 'radio-button-on-outline' },
@@ -33,7 +34,7 @@ export function CheckRatesScreen({ onExit }: { onExit: () => void }) {
 
   const pickup = form.pickup.trim();
   const destination = form.destination.trim();
-  const weight = parseWeight(form.weight);
+  const weight = parsePositiveDecimal(form.weight);
   const sameAddress = !!pickup && normalizeAddress(pickup) === normalizeAddress(destination);
   const errors = {
     pickup: !pickup ? 'Nhập địa chỉ lấy hàng.' : null,
