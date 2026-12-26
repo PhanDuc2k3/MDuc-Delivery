@@ -27,10 +27,10 @@ class MockWebMduc247Orders implements ApplicationRunner {
                     new ContactPoint("Shop mẫu B, thành phố demo", "Nhân viên shop B", "0000000003"),
                     new ContactPoint("Địa chỉ giao mẫu B, thành phố demo", "Người nhận B", "0000000004")));
 
-    private final OrderEventService events;
+    private final MockMarketplace marketplace;
 
-    MockWebMduc247Orders(OrderEventService events) {
-        this.events = events;
+    MockWebMduc247Orders(MockMarketplace marketplace) {
+        this.marketplace = marketplace;
     }
 
     @Override
@@ -54,7 +54,7 @@ class MockWebMduc247Orders implements ApplicationRunner {
         OrderEvent.HandoverMethod method = event.handoverMethod() != null
                 ? event.handoverMethod() : order.defaultMethod();
         ContactPoint pickup = method == OrderEvent.HandoverMethod.SHOP_PICKUP ? order.shop() : DROP_CENTER;
-        events.receive(event, new ShipmentDeliveryInfo(method, AREA_CODE, pickup, order.delivery()));
+        marketplace.receiveOrderEvent(event, new ShipmentDeliveryInfo(method, AREA_CODE, pickup, order.delivery()));
     }
 
     private record MockOrder(String shopOrderId, String storeId, OrderEvent.HandoverMethod defaultMethod,

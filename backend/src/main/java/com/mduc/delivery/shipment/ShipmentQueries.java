@@ -1,5 +1,6 @@
 package com.mduc.delivery.shipment;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.mduc.delivery.shipment.ShipmentDeliveryInfo.ContactPoint;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -54,14 +55,7 @@ class ShipmentQueries {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ShipmentDetail detail(long id, String areaCode, boolean manager) {
-        ShipmentView shipment = jdbc.sql("SELECT * FROM shipment WHERE id = :id")
-                .param("id", id)
-                .query(SHIPMENT_VIEW)
-                .optional()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shipment not found"));
-        if (!areaCode.equals(shipment.areaCode())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Shipment is outside the staff area");
-        }
+        ShipmentView shipment = find(id, areaCode, false);
 
         List<HistoryEntry> history = jdbc.sql("""
                 SELECT action, previous_status, resulting_status, source, staff_account_id, occurred_at, reason
@@ -80,6 +74,19 @@ class ShipmentQueries {
                 .query((row, index) -> new OutboxStatus(row.getString("status"), row.getString("last_error")))
                 .list();
         return new ShipmentDetail(shipment, shipment.needsMoreInformation(), history, syncStatus(outbox, manager));
+    }
+
+    ShipmentView find(long id, String areaCode, boolean lock) {
+        String sql = "SELECT * FROM shipment WHERE id = :id";
+        ShipmentView shipment = jdbc.sql(lock ? sql + " FOR UPDATE" : sql)
+                .param("id", id)
+                .query(SHIPMENT_VIEW)
+                .optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shipment not found"));
+        if (!areaCode.equals(shipment.areaCode())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Shipment is outside the staff area");
+        }
+        return shipment;
     }
 
     private static SyncStatus syncStatus(List<OutboxStatus> outbox, boolean manager) {
@@ -118,7 +125,17 @@ class ShipmentQueries {
     record ShipmentDetail(ShipmentView shipment, boolean needsMoreInformation, List<HistoryEntry> history,
                           SyncStatus sync) {}
 
-    record SyncStatus(String status, String lastError) {}
+    record SyncStatus(String status, String lastError) {
+        @JsonProperty("label")
+        String label() {
+            return switch (status) {
+                case "PENDING" -> "Chờ đồng bộ";
+                case "SYNCED" -> "Đã đồng bộ";
+                case "FAILED" -> "Cần kiểm tra đồng bộ";
+                default -> null;
+            };
+        }
+    }
 
     private record OutboxStatus(String status, String lastError) {}
 }

@@ -9,13 +9,15 @@ services:
       SPRING_DATASOURCE_USERNAME: delivery
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD for local development}
       WEBMDUC247_INTEGRATION_MODE: ${WEBMDUC247_INTEGRATION_MODE:-disabled}
+      WEBMDUC247_MOCK_DELIVERY_BEHAVIOR: ${WEBMDUC247_MOCK_DELIVERY_BEHAVIOR:-NORMAL}
       ORDER_EVENT_WEBHOOK_TOKEN: ${ORDER_EVENT_WEBHOOK_TOKEN:-}
       DELIVERY_DEMO_PASSWORD: ${DELIVERY_DEMO_PASSWORD:-}
     ports:
-      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:${DELIVERY_HTTP_PORT:-8080}:8080"
 
   postgres:
     image: postgres:16
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
     environment:
       POSTGRES_DB: delivery
       POSTGRES_USER: delivery

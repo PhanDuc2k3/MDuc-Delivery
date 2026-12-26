@@ -5,6 +5,14 @@ spring:
     url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/delivery}
     username: ${SPRING_DATASOURCE_USERNAME:delivery}
     password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      data-source-properties:
+        logServerErrorDetail: false
+
+logging:
+  level:
+    org.springframework.web.servlet.mvc.method.annotation.RequestResponseBodyMethodProcessor: INFO
+    org.springframework.web.servlet.mvc.method.annotation.HttpEntityMethodProcessor: INFO
 
 management:
   endpoints:
@@ -15,6 +23,7 @@ management:
 webmduc247:
   integration-mode: ${WEBMDUC247_INTEGRATION_MODE:disabled}
   order-event-token: ${ORDER_EVENT_WEBHOOK_TOKEN:}
+  mock-delivery-behavior: ${WEBMDUC247_MOCK_DELIVERY_BEHAVIOR:NORMAL}
 
 delivery:
   demo-password: ${DELIVERY_DEMO_PASSWORD:}

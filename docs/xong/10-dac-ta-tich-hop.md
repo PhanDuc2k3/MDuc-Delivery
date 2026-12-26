@@ -14,6 +14,10 @@ Backend Spring Boot tự mô phỏng WebMduc247 qua cùng luồng xử lý sự 
 | `ShipmentAccepted.v1`, `ShipmentDelivered.v1` | Backend lưu và gửi từ outbox tới bộ mô phỏng, theo thứ tự nhận rồi giao. Bộ mô phỏng lưu kết quả theo `eventId`, hỗ trợ phản hồi thành công hoặc lỗi tạm thời để kiểm tra gửi lại. Xác nhận nhận kiện phải thuộc lần báo sẵn sàng còn hiệu lực. |
 | Giao không thành công | Backend lưu lý do và thời điểm vào lịch sử vận đơn. Bộ mô phỏng giữ đơn ở `SHIPPING` cho tới khi nhận xác nhận giao thành công. |
 
+Trong chế độ mock, `WEBMDUC247_MOCK_DELIVERY_BEHAVIOR` điều khiển đường gửi từ outbox. `NORMAL` gửi bình thường. `OFFLINE` mô phỏng lỗi kết nối ở mọi lần gửi. `TEMPORARY_ONCE` trả lỗi tạm thời trước khi xử lý ở lần đầu của mỗi sự kiện. `LOST_RESPONSE_ONCE` lưu kết quả tại sàn rồi mô phỏng mất phản hồi ở lần đầu của mỗi sự kiện được chấp nhận. Để diễn tập khôi phục kết nối, đổi `OFFLINE` sang `NORMAL` và khởi động lại backend với cùng cơ sở dữ liệu. Worker gửi lại các sự kiện đã đến hạn, giữ nguyên `eventId` và nội dung.
+
+Trạng thái đơn và biên nhận của sàn mock được lưu trong PostgreSQL. Sàn chỉ chấp nhận lấy hàng nếu phiên bản sẵn sàng vẫn khớp. Nếu lệnh rút thắng, vận đơn đã nhận kiện giữ tiến độ thực tế, lịch sử ghi `PREPARATION_CONFLICT`, và outbox báo lỗi cần đối chiếu. Nếu sàn đã nhận kiện, lệnh rút mới trả `409`. Mốc giao chỉ được gửi sau khi mốc nhận kiện đã được đánh dấu `SENT`.
+
 ## Hợp đồng hiện có
 
 | Chiều | Hợp đồng | Ý nghĩa |

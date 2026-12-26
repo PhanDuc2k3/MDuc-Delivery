@@ -9,7 +9,7 @@
 | [`docs/`](docs/README.md) | Yêu cầu, nghiệp vụ, thiết kế, API và kế hoạch triển khai. |
 | [`infrastructure/`](infrastructure/README.md) | Tài liệu hạ tầng cho môi trường phát triển. |
 
-Frontend hiện có luồng giới thiệu khi mở lần đầu và màn hình chờ tích hợp đăng nhập nội bộ. Backend có endpoint kiểm tra sức khỏe. Các module nghiệp vụ sẽ được triển khai theo [kế hoạch](docs/ROADMAP.md).
+Frontend mở luồng nhân viên qua API khi có `EXPO_PUBLIC_DELIVERY_API_URL`. Có thể để trống URL để mở bản xem thử. Backend demo có đăng nhập nội bộ, quản lý vận đơn và đồng bộ WebMduc247 mock. Xem [bàn giao API cho app Android](docs/APP_API_HANDOFF.md).
 
 ## Frontend Expo
 

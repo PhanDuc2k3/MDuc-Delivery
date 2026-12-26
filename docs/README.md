@@ -10,6 +10,7 @@ Hồ sơ phân tích dự án giao hàng cơ bản tích hợp WebMduc247 · v0.
 - [Yêu cầu](REQUIREMENTS.md) và [quy tắc nghiệp vụ](BUSINESS_RULES.md)
 - [Thiết kế hệ thống](SYSTEM_DESIGN.md) và [thiết kế cơ sở dữ liệu](DATABASE_DESIGN.md)
 - [Đặc tả API](API_SPECIFICATION.md) và [thiết kế giao diện](UI_DESIGN.md)
+- [Bàn giao API cho app Android](APP_API_HANDOFF.md)
 - [Lộ trình](ROADMAP.md)
 
 ## Thứ tự duyệt

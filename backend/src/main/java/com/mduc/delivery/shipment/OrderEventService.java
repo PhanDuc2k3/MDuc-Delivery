@@ -17,7 +17,7 @@ class OrderEventService {
     }
 
     @Transactional
-    public void receive(OrderEvent event, ShipmentDeliveryInfo delivery) {
+    public boolean receive(OrderEvent event, ShipmentDeliveryInfo delivery) {
         String expectedType = switch (event.status()) {
             case READY_TO_SHIP -> "OrderReadyForShipment.v1";
             case PREPARING -> "OrderPreparationResumed.v1";
@@ -51,7 +51,7 @@ class OrderEventService {
                 .update();
 
         if (recorded == 0 || event.version() <= previousVersion) {
-            return;
+            return false;
         }
 
         var existing = jdbc.sql("""
@@ -66,12 +66,12 @@ class OrderEventService {
                 long id = saveReadyShipment(event, delivery);
                 recordHistory(id, expectedType, null, ShipmentStatus.WAITING_PICKUP);
             }
-            return;
+            return true;
         }
 
         ExistingShipment shipment = existing.orElseThrow();
         if (event.version() <= shipment.orderVersion()) {
-            return;
+            return false;
         }
 
         if (shipment.status() == ShipmentStatus.IN_TRANSIT || shipment.status() == ShipmentStatus.DELIVERED) {
@@ -82,13 +82,13 @@ class OrderEventService {
             if (event.status() == OrderEvent.Status.PREPARING) {
                 recordHistory(shipment.id(), "PREPARATION_CONFLICT", shipment.status(), shipment.status());
             }
-            return;
+            return true;
         }
 
         if (event.status() == OrderEvent.Status.READY_TO_SHIP) {
             saveReadyShipment(event, delivery);
             recordHistory(shipment.id(), expectedType, shipment.status(), ShipmentStatus.WAITING_PICKUP);
-            return;
+            return true;
         }
 
         jdbc.sql("""
@@ -102,6 +102,7 @@ class OrderEventService {
         if (shipment.status() != ShipmentStatus.PREPARATION_RESUMED) {
             recordHistory(shipment.id(), expectedType, shipment.status(), ShipmentStatus.PREPARATION_RESUMED);
         }
+        return true;
     }
 
     private long saveReadyShipment(OrderEvent event, ShipmentDeliveryInfo delivery) {

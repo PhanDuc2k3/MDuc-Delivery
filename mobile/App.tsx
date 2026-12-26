@@ -7,12 +7,22 @@ import { AuthScreen } from './src/features/auth/AuthScreen';
 import { HomeScreen } from './src/features/home/HomeScreen';
 import { type HomeProfile } from './src/features/home/homePreview';
 import { OnboardingScreen, SplashScreen } from './src/features/onboarding/OnboardingScreen';
+import { StaffApp } from './src/features/staff-delivery/StaffApp';
 
+const deliveryApiUrl = process.env.EXPO_PUBLIC_DELIVERY_API_URL?.trim();
 const onboardingKey = 'mducdelivery:onboarding-complete';
 const splashDuration = 650;
 type Screen = 'splash' | 'onboarding' | 'auth' | 'accountSetup' | 'home';
 
 export default function App() {
+  return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      {deliveryApiUrl ? <StaffApp baseUrl={deliveryApiUrl} /> : <PreviewApp />}
+    </SafeAreaProvider>
+  );
+}
+
+function PreviewApp() {
   const [screen, setScreen] = useState<Screen>('splash');
   const [setupEmail, setSetupEmail] = useState('');
   const [homeProfile, setHomeProfile] = useState<HomeProfile>();
@@ -45,7 +55,7 @@ export default function App() {
   }
 
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+    <>
       {screen === 'splash' && <SplashScreen />}
       {screen === 'onboarding' && <OnboardingScreen onFinish={finishOnboarding} />}
       {screen === 'auth' && (
@@ -82,6 +92,6 @@ export default function App() {
           setScreen('auth');
         }} />
       )}
-    </SafeAreaProvider>
+    </>
   );
 }
